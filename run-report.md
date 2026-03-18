@@ -29,3 +29,8 @@
 | 02:03 | completed | TASK-004 | worker-4 | cherry-pick afae97a |
 | 02:03 | gate-pass | TASK-004 | — | build OK, vet OK, no arch/ changes, conformance OK |
 | 02:03 | merged | TASK-004 | — | integration@2948efa |
+| 02:04 | assigned | TASK-006 | worker-6 | attempt 1 — DeleteFile path traversal fix |
+| 02:04 | assigned | TASK-008 | worker-7 | attempt 1 — default RequireAuth to true |
+| 02:04 | assigned | TASK-009 | worker-8 | attempt 1 — blocklist dangerous yt-dlp flags |
+| 02:04 | assigned | TASK-017 | worker-9 | attempt 1 — fix lockFileExists bug |
+| 02:04 | assigned | TASK-018 | worker-10 | attempt 1 — delete dead code files |

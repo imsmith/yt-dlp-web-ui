@@ -3,8 +3,8 @@
 ## Summary
 - Total: 24
 - Complete: 5
-- In Progress: 0
-- Pending: 19
+- In Progress: 5
+- Pending: 14
 - Uncompletable: 0
 
 ## Phase 0: Stop the Bleeding
@@ -64,9 +64,9 @@
 - **Phase:** 0
 - **Files:** server/filebrowser/handlers.go
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-6
 - **Failure Log:**
 
 ### TASK-007
@@ -86,9 +86,9 @@
 - **Phase:** 1
 - **Files:** main.go
 - **Dependencies:** TASK-004
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-7
 - **Failure Log:**
 
 ### TASK-009
@@ -96,9 +96,9 @@
 - **Phase:** 1
 - **Files:** server/internal/process.go
 - **Dependencies:** TASK-001
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-8
 - **Failure Log:**
 
 ### TASK-010
@@ -178,9 +178,9 @@
 - **Phase:** 2
 - **Files:** server/dbutil/migrate.go
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-9
 - **Failure Log:**
 
 ### TASK-018
@@ -188,9 +188,9 @@
 - **Phase:** 2
 - **Files:** server/internal/balancer.go (delete), server/internal/pool.go (delete), server/internal/worker.go (delete)
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-10
 - **Failure Log:**
 
 ### TASK-019
