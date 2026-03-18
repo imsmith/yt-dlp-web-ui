@@ -3,8 +3,8 @@
 ## Summary
 - Total: 24
 - Complete: 10
-- In Progress: 0
-- Pending: 14
+- In Progress: 5
+- Pending: 9
 - Uncompletable: 0
 
 ## Phase 0: Stop the Bleeding
@@ -74,9 +74,9 @@
 - **Phase:** 0
 - **Files:** server/filebrowser/handlers.go
 - **Dependencies:** TASK-006
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-11
 - **Failure Log:**
 
 ## Phase 1: Security Hardening
@@ -106,9 +106,9 @@
 - **Phase:** 1
 - **Files:** server/config/config.go, server/server.go
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-12
 - **Failure Log:**
 
 ### TASK-011
@@ -126,9 +126,9 @@
 - **Phase:** 1
 - **Files:** server/internal/process.go
 - **Dependencies:** TASK-001, TASK-009
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-13
 - **Failure Log:**
 
 ### TASK-013
@@ -168,9 +168,9 @@
 - **Phase:** 2
 - **Files:** main.go
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-14
 - **Failure Log:**
 
 ### TASK-017
@@ -240,9 +240,9 @@
 - **Phase:** 3
 - **Files:** server/formats/parser.go
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-15
 - **Failure Log:**
 
 ### TASK-024

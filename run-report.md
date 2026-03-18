@@ -49,3 +49,8 @@
 | 02:14 | completed | TASK-018 | worker-10 | cherry-pick 6fdad17 (conflict resolved) |
 | 02:14 | gate-pass | TASK-018 | — | build OK, vet OK, conformance OK |
 | 02:14 | merged | TASK-018 | — | integration@1b0aab2 |
+| 02:15 | assigned | TASK-007 | worker-11 | attempt 1 — ListDownloaded path traversal fix |
+| 02:15 | assigned | TASK-010 | worker-12 | attempt 1 — CORS origin restriction |
+| 02:15 | assigned | TASK-012 | worker-13 | attempt 1 — validate download output path |
+| 02:15 | assigned | TASK-016 | worker-14 | attempt 1 — fix config precedence |
+| 02:15 | assigned | TASK-023 | worker-15 | attempt 1 — fix ParseURL data race |
