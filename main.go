@@ -77,39 +77,62 @@ func main() {
 
 	c := config.Instance()
 
-	{
-		// init the config struct with the values from flags
-		// TODO: find an alternative way to populate the config struct from flags or config file
-		c.Host = host
-		c.Port = port
+	// Populate config with flag defaults first, so LoadFile has a base to merge into.
+	c.Host = host
+	c.Port = port
+	c.QueueSize = queueSize
+	c.DownloadPath = downloadPath
+	c.DownloaderPath = downloaderPath
+	c.SessionFilePath = sessionFilePath
+	c.LocalDatabasePath = localDatabasePath
+	c.LogPath = logFile
+	c.EnableFileLogging = enableFileLogging
+	c.RequireAuth = requireAuth
+	c.Username = username
+	c.Password = password
 
-		c.QueueSize = queueSize
-
-		c.DownloadPath = downloadPath
-		c.DownloaderPath = downloaderPath
-		c.SessionFilePath = sessionFilePath
-		c.LocalDatabasePath = localDatabasePath
-
-		c.LogPath = logFile
-		c.EnableFileLogging = enableFileLogging
-
-		c.RequireAuth = requireAuth
-		c.Username = username
-		c.Password = password
+	// Load YAML config file; values from the file override defaults above.
+	if err := c.LoadFile(configFile); err != nil {
+		log.Println(cli.BgRed, "config", cli.Reset, err)
 	}
 
-	if !requireAuth {
+	// Explicit CLI flags take highest precedence and override YAML values.
+	flag.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "host":
+			c.Host = host
+		case "port":
+			c.Port = port
+		case "qs":
+			c.QueueSize = queueSize
+		case "out":
+			c.DownloadPath = downloadPath
+		case "driver":
+			c.DownloaderPath = downloaderPath
+		case "session":
+			c.SessionFilePath = sessionFilePath
+		case "db":
+			c.LocalDatabasePath = localDatabasePath
+		case "lf":
+			c.LogPath = logFile
+		case "fl":
+			c.EnableFileLogging = enableFileLogging
+		case "auth":
+			c.RequireAuth = requireAuth
+		case "user":
+			c.Username = username
+		case "pass":
+			c.Password = password
+		}
+	})
+
+	if !c.RequireAuth {
 		log.Println(cli.BgRed, "WARNING", cli.Reset, "Authentication is disabled. The server is accessible without credentials.")
 	}
 
 	// limit concurrent downloads for systems with 2 or less logical cores
 	if runtime.NumCPU() <= 2 {
 		c.QueueSize = 1
-	}
-
-	// if config file is found it will be merged with the current config struct
-	if err := c.LoadFile(configFile); err != nil {
-		log.Println(cli.BgRed, "config", cli.Reset, err)
 	}
 
 	openid.Configure()
