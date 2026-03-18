@@ -123,7 +123,7 @@ export class RPCClient {
   }
 
   public running() {
-    this.send({
+    return this.sendHTTP<RPCResult[]>({
       method: 'Service.Running',
       params: [],
     })
