@@ -96,7 +96,14 @@ func ListDownloaded(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	files, err := walkDir(filepath.Join(root, req.SubDir))
+	cleanedRoot := filepath.Clean(root)
+	targetDir := filepath.Clean(filepath.Join(root, req.SubDir))
+	if targetDir != cleanedRoot && !strings.HasPrefix(targetDir, cleanedRoot+string(filepath.Separator)) {
+		http.Error(w, "forbidden: path traversal detected", http.StatusForbidden)
+		return
+	}
+
+	files, err := walkDir(targetDir)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
