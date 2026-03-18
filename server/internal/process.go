@@ -164,7 +164,6 @@ func (p *Process) Start() error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer func() {
 		stdout.Close()
-		p.Complete()
 		cancel()
 	}()
 
@@ -174,7 +173,17 @@ func (p *Process) Start() error {
 
 	go p.detectYtDlpErrors(stderr)
 
-	cmd.Wait()
+	if err := cmd.Wait(); err != nil {
+		slog.Error("yt-dlp process exited with error",
+			slog.String("id", p.getShortId()),
+			slog.String("url", p.Url),
+			slog.Any("err", err),
+		)
+		p.Progress.Status = StatusErrored
+		memDbEvents <- p
+	} else {
+		p.Complete()
+	}
 
 	return nil
 }
