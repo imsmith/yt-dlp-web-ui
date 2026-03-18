@@ -9,4 +9,8 @@ export type Toast = {
   severity?: AlertColor
 }
 
+/** Return auto-close duration in ms based on toast severity. */
+export const toastDuration = (t: Toast): number =>
+  t.severity === 'error' ? 8000 : 2000
+
 export const toastListState = atom<Toast[]>([])
