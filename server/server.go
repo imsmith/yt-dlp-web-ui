@@ -181,7 +181,9 @@ func newServer(c serverConfig) *http.Server {
 	r := chi.NewRouter()
 
 	corsMiddleware := cors.New(cors.Options{
-		AllowedOrigins: []string{"*"},
+		AllowOriginFunc: func(r *http.Request, origin string) bool {
+			return true
+		},
 		AllowedMethods: []string{
 			http.MethodHead,
 			http.MethodGet,

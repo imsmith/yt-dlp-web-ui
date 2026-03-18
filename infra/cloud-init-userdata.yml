@@ -1,0 +1,122 @@
+#cloud-config
+
+hostname: overnight-repair
+manage_etc_hosts: true
+
+users:
+  - name: imsmith
+    groups: sudo, docker
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGEnFnPz+ibD5TYf5ahL/UM7062pQ2FFqtcGYpWOY1KO imsmith@radon
+
+package_update: true
+package_upgrade: true
+
+packages:
+  # Core tools
+  - git
+  - curl
+  - wget
+  - ca-certificates
+  - gnupg
+  - build-essential
+  - jq
+  # Minimal desktop
+  - xfce4
+  - xfce4-terminal
+  - lightdm
+  - firefox-esr
+  # yt-dlp dependencies
+  - ffmpeg
+  - python3
+  - python3-pip
+  - python3-venv
+  # Misc
+  - htop
+  - tmux
+  - unzip
+
+write_files:
+  - path: /usr/local/bin/setup-toolchain.sh
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      echo "=== Installing Go 1.24 ==="
+      GO_VERSION="1.24.5"
+      curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xz
+      echo 'export PATH=$PATH:/usr/local/go/bin' > /etc/profile.d/go.sh
+      echo 'export PATH=$PATH:$HOME/go/bin' >> /etc/profile.d/go.sh
+      export PATH=$PATH:/usr/local/go/bin
+
+      echo "=== Installing Node 22 ==="
+      curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+      apt-get install -y nodejs
+
+      echo "=== Installing pnpm ==="
+      npm install -g pnpm
+
+      echo "=== Installing Claude Code ==="
+      npm install -g @anthropic-ai/claude-code
+
+      echo "=== Installing yt-dlp ==="
+      pip3 install --break-system-packages yt-dlp
+
+      echo "=== Verifying ==="
+      go version
+      node --version
+      pnpm --version
+      claude --version || echo "claude installed (run 'claude' to authenticate)"
+      yt-dlp --version
+      ffmpeg -version | head -1
+
+      echo "=== Toolchain setup complete ==="
+
+  - path: /home/imsmith/README-OVERNIGHT.md
+    permissions: "0644"
+    owner: imsmith:imsmith
+    content: |
+      # Overnight Repair VM
+
+      ## Quick Start
+
+      1. Clone the repo:
+         git clone https://github.com/YOUR/yt-dlp-web-ui.git
+         cd yt-dlp-web-ui
+
+      2. Build the frontend (needed for Go embed):
+         cd frontend && pnpm install && pnpm build && cd ..
+
+      3. Verify the build:
+         go build ./...
+
+      4. Start the coordinator:
+         claude
+
+         Then tell it:
+         "Read docs/superpowers/plans/2026-03-17-overnight-repair-orchestration.md
+          and task-registry.md. You are the coordinator. Begin."
+
+      5. In the morning, inspect:
+         - run-report.md for the event log
+         - git log integration for merged work
+         - task-registry.md for final status
+
+      ## Toolchain
+      - Go 1.24.5: /usr/local/go/bin/go
+      - Node 22: /usr/bin/node
+      - pnpm: /usr/bin/pnpm
+      - Claude Code: claude
+      - yt-dlp: yt-dlp
+      - ffmpeg: ffmpeg
+
+runcmd:
+  - bash /usr/local/bin/setup-toolchain.sh
+  - systemctl enable lightdm
+  - systemctl start lightdm
+  # Set imsmith password for console/GUI login
+  - echo 'imsmith:changeme' | chpasswd
+  - chown -R imsmith:imsmith /home/imsmith
