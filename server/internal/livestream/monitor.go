@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/config"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/internal"
@@ -15,7 +16,8 @@ type Monitor struct {
 	db      *internal.MemoryDB     // where the just started livestream will be published
 	mq      *internal.MessageQueue // where the just started livestream will be published
 	streams map[string]*LiveStream // keeps track of the livestreams
-	done    chan *LiveStream       // to signal individual processes completition
+	mu      sync.RWMutex           // protects the streams map
+	done    chan *LiveStream        // to signal individual processes completition
 }
 
 func NewMonitor(mq *internal.MessageQueue, db *internal.MemoryDB) *Monitor {
@@ -30,7 +32,9 @@ func NewMonitor(mq *internal.MessageQueue, db *internal.MemoryDB) *Monitor {
 // Detect each livestream completition, if done detach it from the monitor.
 func (m *Monitor) Schedule() {
 	for l := range m.done {
+		m.mu.Lock()
 		delete(m.streams, l.url)
+		m.mu.Unlock()
 	}
 }
 
@@ -38,15 +42,29 @@ func (m *Monitor) Add(url string) {
 	ls := New(url, m.done, m.mq, m.db)
 
 	go ls.Start()
+
+	m.mu.Lock()
 	m.streams[url] = ls
+	m.mu.Unlock()
 }
 
 func (m *Monitor) Remove(url string) error {
-	return m.streams[url].Kill()
+	m.mu.RLock()
+	ls := m.streams[url]
+	m.mu.RUnlock()
+
+	return ls.Kill()
 }
 
 func (m *Monitor) RemoveAll() error {
+	m.mu.RLock()
+	streams := make([]*LiveStream, 0, len(m.streams))
 	for _, v := range m.streams {
+		streams = append(streams, v)
+	}
+	m.mu.RUnlock()
+
+	for _, v := range streams {
 		if err := v.Kill(); err != nil {
 			return err
 		}
@@ -55,14 +73,12 @@ func (m *Monitor) RemoveAll() error {
 }
 
 func (m *Monitor) Status() LiveStreamStatus {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
 	status := make(LiveStreamStatus)
 
 	for k, v := range m.streams {
-		// wt, ok := <-v.WaitTime()
-		// if !ok {
-		// 	continue
-		// }
-
 		status[k] = Status{
 			Status:   v.status,
 			WaitTime: v.waitTime,
@@ -85,10 +101,12 @@ func (m *Monitor) Persist() error {
 
 	slog.Debug("persisting livestream monitor state")
 
+	m.mu.RLock()
 	var toPersist []string
 	for url := range maps.Keys(m.streams) {
 		toPersist = append(toPersist, url)
 	}
+	m.mu.RUnlock()
 
 	return gob.NewEncoder(fd).Encode(toPersist)
 }
