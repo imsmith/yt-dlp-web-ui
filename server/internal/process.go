@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"regexp"
 	"slices"
 	"syscall"
 
@@ -62,12 +61,31 @@ type Process struct {
 // Resembles a JSON Object in order to Unmarshal it later.
 // This approach is anyhow not perfect: quotes are not escaped properly.
 // Each process is not identified by its PID but by a UUIDv4
+// blockedFlags lists yt-dlp flags that could allow arbitrary command execution
+// or loading untrusted configuration. Any Params entry starting with one of
+// these prefixes is silently dropped before the process is spawned.
+var blockedFlags = []string{
+	"--exec",
+	"--exec-before-dl",
+	"--exec-after-dl",
+	"--config-location",
+	"--batch-file",
+	"--cookies-from-browser",
+}
+
 func (p *Process) Start() error {
-	// escape bash variable escaping and command piping, you'll never know
-	// what they might come with...
+	// Reject params that start with any blocked flag.
 	p.Params = slices.DeleteFunc(p.Params, func(e string) bool {
-		match, _ := regexp.MatchString(`(\$\{)|(\&\&)`, e)
-		return match
+		for _, blocked := range blockedFlags {
+			if strings.HasPrefix(e, blocked) {
+				slog.Warn("rejected dangerous param",
+					slog.String("id", p.getShortId()),
+					slog.String("param", e),
+				)
+				return true
+			}
+		}
+		return false
 	})
 
 	p.Params = slices.DeleteFunc(p.Params, func(e string) bool {
