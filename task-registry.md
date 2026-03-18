@@ -3,8 +3,8 @@
 ## Summary
 - Total: 24
 - Complete: 20
-- In Progress: 0
-- Pending: 4
+- In Progress: 4
+- Pending: 0
 - Uncompletable: 0
 
 ## Phase 0: Stop the Bleeding
@@ -146,9 +146,9 @@
 - **Phase:** 1
 - **Files:** server/middleware/ratelimit.go (create), server/server.go
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-21
 - **Failure Log:**
 
 ## Phase 2: Stabilization
@@ -198,9 +198,9 @@
 - **Phase:** 2
 - **Files:** frontend/src/components/Drawer.tsx (or equivalent), frontend/src/assets/i18n/en_US.yaml
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-22
 - **Failure Log:**
 
 ### TASK-020
@@ -208,9 +208,9 @@
 - **Phase:** 2
 - **Files:** frontend/src/providers/ToasterProvider.tsx, frontend/src/atoms/toast.ts
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-23
 - **Failure Log:**
 
 ## Phase 3: Architecture Simplification
@@ -220,8 +220,8 @@
 - **Phase:** 3
 - **Files:** frontend/src/lib/rpcClient.ts, frontend/src/components/SocketSubscriber.tsx
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
+- **Status:** in-progress
+- **Attempts:** 1
 - **Agent:** unassigned
 - **Failure Log:**
 

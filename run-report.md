@@ -89,3 +89,7 @@
 | 02:30 | completed | TASK-022 | worker-19 | coordinator-assisted: worker edits applied manually |
 | 02:30 | gate-pass | TASK-022 | — | build OK, vet OK, no EventBus refs remain |
 | 02:30 | merged | TASK-022 | — | integration@486e824 |
+| 02:32 | assigned | TASK-014 | worker-21 | attempt 1 — rate limiting on login |
+| 02:32 | assigned | TASK-019 | worker-22 | attempt 1 — sidebar label fix |
+| 02:32 | assigned | TASK-020 | worker-23 | attempt 1 — toast duration fix |
+| 02:32 | assigned | TASK-021 | worker-24 | attempt 1 — HTTP polling for Running |
