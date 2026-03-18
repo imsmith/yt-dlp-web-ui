@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"path/filepath"
 	"slices"
 	"syscall"
 
@@ -103,6 +104,13 @@ func (p *Process) Start() error {
 
 	if p.Output.Filename != "" {
 		out.Filename = p.Output.Filename
+	}
+
+	// Validate that the resolved output path is within the configured download root
+	cleanedPath := filepath.Clean(out.Path)
+	cleanedRoot := filepath.Clean(config.Instance().DownloadPath)
+	if !strings.HasPrefix(cleanedPath, cleanedRoot) {
+		return fmt.Errorf("output path %q is outside the download root %q", cleanedPath, cleanedRoot)
 	}
 
 	buildFilename(&p.Output)
