@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"regexp"
+	"path/filepath"
 	"slices"
 	"syscall"
 
@@ -62,12 +62,31 @@ type Process struct {
 // Resembles a JSON Object in order to Unmarshal it later.
 // This approach is anyhow not perfect: quotes are not escaped properly.
 // Each process is not identified by its PID but by a UUIDv4
-func (p *Process) Start() {
-	// escape bash variable escaping and command piping, you'll never know
-	// what they might come with...
+// blockedFlags lists yt-dlp flags that could allow arbitrary command execution
+// or loading untrusted configuration. Any Params entry starting with one of
+// these prefixes is silently dropped before the process is spawned.
+var blockedFlags = []string{
+	"--exec",
+	"--exec-before-dl",
+	"--exec-after-dl",
+	"--config-location",
+	"--batch-file",
+	"--cookies-from-browser",
+}
+
+func (p *Process) Start() error {
+	// Reject params that start with any blocked flag.
 	p.Params = slices.DeleteFunc(p.Params, func(e string) bool {
-		match, _ := regexp.MatchString(`(\$\{)|(\&\&)`, e)
-		return match
+		for _, blocked := range blockedFlags {
+			if strings.HasPrefix(e, blocked) {
+				slog.Warn("rejected dangerous param",
+					slog.String("id", p.getShortId()),
+					slog.String("param", e),
+				)
+				return true
+			}
+		}
+		return false
 	})
 
 	p.Params = slices.DeleteFunc(p.Params, func(e string) bool {
@@ -85,6 +104,13 @@ func (p *Process) Start() {
 
 	if p.Output.Filename != "" {
 		out.Filename = p.Output.Filename
+	}
+
+	// Validate that the resolved output path is within the configured download root
+	cleanedPath := filepath.Clean(out.Path)
+	cleanedRoot := filepath.Clean(config.Instance().DownloadPath)
+	if !strings.HasPrefix(cleanedPath, cleanedRoot) {
+		return fmt.Errorf("output path %q is outside the download root %q", cleanedPath, cleanedRoot)
 	}
 
 	buildFilename(&p.Output)
@@ -119,18 +145,18 @@ func (p *Process) Start() {
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		slog.Error("failed to get a stdout pipe", slog.Any("err", err))
-		panic(err)
+		return fmt.Errorf("stdout pipe: %w", err)
 	}
 
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
 		slog.Error("failed to get a stderr pipe", slog.Any("err", err))
-		panic(err)
+		return fmt.Errorf("stderr pipe: %w", err)
 	}
 
 	if err := cmd.Start(); err != nil {
 		slog.Error("failed to start yt-dlp process", slog.Any("err", err))
-		panic(err)
+		return fmt.Errorf("start yt-dlp: %w", err)
 	}
 
 	p.proc = cmd.Process
@@ -138,7 +164,6 @@ func (p *Process) Start() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer func() {
 		stdout.Close()
-		p.Complete()
 		cancel()
 	}()
 
@@ -148,7 +173,19 @@ func (p *Process) Start() {
 
 	go p.detectYtDlpErrors(stderr)
 
-	cmd.Wait()
+	if err := cmd.Wait(); err != nil {
+		slog.Error("yt-dlp process exited with error",
+			slog.String("id", p.getShortId()),
+			slog.String("url", p.Url),
+			slog.Any("err", err),
+		)
+		p.Progress.Status = StatusErrored
+		memDbEvents <- p
+	} else {
+		p.Complete()
+	}
+
+	return nil
 }
 
 func produceLogs(r io.Reader, logs chan<- []byte) {

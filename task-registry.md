@@ -2,9 +2,15 @@
 
 ## Summary
 - Total: 24
+<<<<<<< HEAD
 - Complete: 0
 - In Progress: 0
 - Pending: 24
+=======
+- Complete: 24
+- In Progress: 0
+- Pending: 0
+>>>>>>> origin/integration
 - Uncompletable: 0
 
 ## Phase 0: Stop the Bleeding
@@ -14,9 +20,15 @@
 - **Phase:** 0
 - **Files:** server/internal/process.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-1
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-002
@@ -24,9 +36,15 @@
 - **Phase:** 0
 - **Files:** server/rest/handlers.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-2
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-003
@@ -34,9 +52,15 @@
 - **Phase:** 0
 - **Files:** server/internal/livestream/monitor.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-3
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-004
@@ -44,9 +68,15 @@
 - **Phase:** 0
 - **Files:** server/server.go, server/middleware/jwt.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-4
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-005
@@ -54,9 +84,15 @@
 - **Phase:** 0
 - **Files:** Dockerfile
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-5
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-006
@@ -64,9 +100,15 @@
 - **Phase:** 0
 - **Files:** server/filebrowser/handlers.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-6
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-007
@@ -74,9 +116,15 @@
 - **Phase:** 0
 - **Files:** server/filebrowser/handlers.go
 - **Dependencies:** TASK-006
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-11
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ## Phase 1: Security Hardening
@@ -86,9 +134,15 @@
 - **Phase:** 1
 - **Files:** main.go
 - **Dependencies:** TASK-004
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-7
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-009
@@ -96,9 +150,15 @@
 - **Phase:** 1
 - **Files:** server/internal/process.go
 - **Dependencies:** TASK-001
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-8
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-010
@@ -106,9 +166,15 @@
 - **Phase:** 1
 - **Files:** server/config/config.go, server/server.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-12
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-011
@@ -116,9 +182,15 @@
 - **Phase:** 1
 - **Files:** server/filebrowser/handlers.go
 - **Dependencies:** TASK-006
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-16
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-012
@@ -126,9 +198,15 @@
 - **Phase:** 1
 - **Files:** server/internal/process.go
 - **Dependencies:** TASK-001, TASK-009
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-13
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-013
@@ -136,9 +214,15 @@
 - **Phase:** 1
 - **Files:** server/server.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-17
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-014
@@ -146,9 +230,15 @@
 - **Phase:** 1
 - **Files:** server/middleware/ratelimit.go (create), server/server.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-21 (coordinator-assisted)
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ## Phase 2: Stabilization
@@ -158,9 +248,15 @@
 - **Phase:** 2
 - **Files:** server/internal/process.go, server/internal/common_types.go
 - **Dependencies:** TASK-001
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-18
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-016
@@ -168,9 +264,15 @@
 - **Phase:** 2
 - **Files:** main.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-14
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-017
@@ -178,9 +280,15 @@
 - **Phase:** 2
 - **Files:** server/dbutil/migrate.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-9
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-018
@@ -188,9 +296,15 @@
 - **Phase:** 2
 - **Files:** server/internal/balancer.go (delete), server/internal/pool.go (delete), server/internal/worker.go (delete)
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-10
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-019
@@ -198,9 +312,15 @@
 - **Phase:** 2
 - **Files:** frontend/src/components/Drawer.tsx (or equivalent), frontend/src/assets/i18n/en_US.yaml
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-22
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-020
@@ -208,9 +328,15 @@
 - **Phase:** 2
 - **Files:** frontend/src/providers/ToasterProvider.tsx, frontend/src/atoms/toast.ts
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-23
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ## Phase 3: Architecture Simplification
@@ -220,8 +346,13 @@
 - **Phase:** 3
 - **Files:** frontend/src/lib/rpcClient.ts, frontend/src/components/SocketSubscriber.tsx
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
+=======
+- **Status:** complete
+- **Attempts:** 1
+>>>>>>> origin/integration
 - **Agent:** unassigned
 - **Failure Log:**
 
@@ -230,9 +361,15 @@
 - **Phase:** 3
 - **Files:** server/internal/message_queue.go, go.mod, go.sum
 - **Dependencies:** TASK-018
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-19 (coordinator-assisted)
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-023
@@ -240,9 +377,15 @@
 - **Phase:** 3
 - **Files:** server/formats/parser.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-15
+>>>>>>> origin/integration
 - **Failure Log:**
 
 ### TASK-024
@@ -250,7 +393,13 @@
 - **Phase:** 3
 - **Files:** server/subscription/task/runner.go
 - **Dependencies:** none
+<<<<<<< HEAD
 - **Status:** pending
 - **Attempts:** 0
 - **Agent:** unassigned
+=======
+- **Status:** complete
+- **Attempts:** 1
+- **Agent:** worker-20
+>>>>>>> origin/integration
 - **Failure Log:**

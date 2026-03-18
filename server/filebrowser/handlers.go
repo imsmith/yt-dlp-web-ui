@@ -96,7 +96,14 @@ func ListDownloaded(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	files, err := walkDir(filepath.Join(root, req.SubDir))
+	cleanedRoot := filepath.Clean(root)
+	targetDir := filepath.Clean(filepath.Join(root, req.SubDir))
+	if targetDir != cleanedRoot && !strings.HasPrefix(targetDir, cleanedRoot+string(filepath.Separator)) {
+		http.Error(w, "forbidden: path traversal detected", http.StatusForbidden)
+		return
+	}
+
+	files, err := walkDir(targetDir)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
@@ -125,7 +132,15 @@ func DeleteFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := os.Remove(req.Path); err != nil {
+	cleanedPath := filepath.Clean(req.Path)
+	cleanedRoot := filepath.Clean(config.Instance().DownloadPath)
+
+	if !strings.HasPrefix(cleanedPath, cleanedRoot+string(filepath.Separator)) && cleanedPath != cleanedRoot {
+		http.Error(w, "forbidden: path is outside download directory", http.StatusForbidden)
+		return
+	}
+
+	if err := os.Remove(cleanedPath); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -158,12 +173,15 @@ func SendFile(w http.ResponseWriter, r *http.Request) {
 
 	root := config.Instance().DownloadPath
 
-	if strings.Contains(filepath.Dir(filepath.Clean(filename)), filepath.Clean(root)) {
-		http.ServeFile(w, r, filename)
+	cleanedPath := filepath.Clean(filename)
+	cleanedRoot := filepath.Clean(root) + string(filepath.Separator)
+
+	if !strings.HasPrefix(cleanedPath, cleanedRoot) {
+		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
 
-	w.WriteHeader(http.StatusUnauthorized)
+	http.ServeFile(w, r, cleanedPath)
 }
 
 func DownloadFile(w http.ResponseWriter, r *http.Request) {
@@ -190,21 +208,24 @@ func DownloadFile(w http.ResponseWriter, r *http.Request) {
 
 	root := config.Instance().DownloadPath
 
-	if strings.Contains(filepath.Dir(filepath.Clean(filename)), filepath.Clean(root)) {
-		w.Header().Add("Content-Disposition", "inline; filename=\""+filepath.Base(filename)+"\"")
-		w.Header().Set("Content-Type", "application/octet-stream")
+	cleanedPath := filepath.Clean(filename)
+	cleanedRoot := filepath.Clean(root) + string(filepath.Separator)
 
-		fd, err := os.Open(filename)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		io.Copy(w, fd)
+	if !strings.HasPrefix(cleanedPath, cleanedRoot) {
+		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
 
-	w.WriteHeader(http.StatusUnauthorized)
+	w.Header().Add("Content-Disposition", "inline; filename=\""+filepath.Base(cleanedPath)+"\"")
+	w.Header().Set("Content-Type", "application/octet-stream")
+
+	fd, err := os.Open(cleanedPath)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	io.Copy(w, fd)
 }
 
 func BulkDownload(mdb *internal.MemoryDB) http.HandlerFunc {

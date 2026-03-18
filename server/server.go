@@ -96,6 +96,17 @@ func RunBlocking(rc *RunConfig) {
 	slog.SetDefault(logger)
 	// ----------------------------------------------------------------
 
+	// ---- JWT_SECRET VALIDATION --------------------------------------
+	if conf.RequireAuth {
+		if err := middlewares.ValidateJWTSecret(); err != nil {
+			slog.Error("CRITICAL: weak or missing JWT_SECRET — authentication has been disabled",
+				slog.String("reason", err.Error()),
+			)
+			conf.RequireAuth = false
+		}
+	}
+	// ----------------------------------------------------------------
+
 	db, err := sql.Open("sqlite", conf.LocalDatabasePath)
 	if err != nil {
 		slog.Error("failed to open database", slog.String("err", err.Error()))
@@ -162,6 +173,10 @@ func RunBlocking(rc *RunConfig) {
 		return
 	}
 
+	if len(conf.AllowedOrigins) == 0 {
+		slog.Warn("allowed_origins is not configured; CORS will allow all origins")
+	}
+
 	slog.Info("yt-dlp-webui started", slog.String("address", address))
 
 	if err := srv.Serve(listener); err != nil {
@@ -180,9 +195,19 @@ func newServer(c serverConfig) *http.Server {
 
 	r := chi.NewRouter()
 
+	allowedOrigins := config.Instance().AllowedOrigins
+
 	corsMiddleware := cors.New(cors.Options{
 		AllowOriginFunc: func(r *http.Request, origin string) bool {
-			return true
+			if len(allowedOrigins) == 0 {
+				return true
+			}
+			for _, allowed := range allowedOrigins {
+				if allowed == origin {
+					return true
+				}
+			}
+			return false
 		},
 		AllowedMethods: []string{
 			http.MethodHead,
@@ -221,7 +246,7 @@ func newServer(c serverConfig) *http.Server {
 
 	// Authentication routes
 	r.Route("/auth", func(r chi.Router) {
-		r.Post("/login", user.Login)
+		r.With(middlewares.RateLimitLogin).Post("/login", user.Login)
 		r.Get("/logout", user.Logout)
 
 		r.Route("/openid", func(r chi.Router) {
@@ -245,7 +270,10 @@ func newServer(c serverConfig) *http.Server {
 	r.Route("/log", logging.ApplyRouter(observableLogger))
 
 	// Status
-	r.Route("/status", status.ApplyRouter(c.mdb))
+	r.Route("/status", func(r chi.Router) {
+		r.Use(middlewares.ApplyAuthenticationByConfig)
+		status.ApplyRouter(c.mdb)(r)
+	})
 
 	// Subscriptions
 	r.Route("/subscriptions", subscription.Container(c.db, cronTaskRunner).ApplyRouter())

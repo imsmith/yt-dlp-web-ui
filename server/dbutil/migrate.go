@@ -81,5 +81,5 @@ func createLockFile() { os.Create(lockFilePath) }
 
 func lockFileExists() bool {
 	_, err := os.Stat(lockFilePath)
-	return os.IsExist(err)
+	return err == nil
 }

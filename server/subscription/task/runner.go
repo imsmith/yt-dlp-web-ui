@@ -33,8 +33,7 @@ type CronTaskRunner struct {
 	mq *internal.MessageQueue
 	db *internal.MemoryDB
 
-	tasks  chan monitorTask
-	errors chan error
+	tasks chan monitorTask
 
 	running map[string]*monitorTask
 }
@@ -44,7 +43,6 @@ func NewCronTaskRunner(mq *internal.MessageQueue, db *internal.MemoryDB) TaskRun
 		mq:      mq,
 		db:      db,
 		tasks:   make(chan monitorTask),
-		errors:  make(chan error),
 		running: make(map[string]*monitorTask),
 	}
 }
@@ -136,7 +134,7 @@ func (t *CronTaskRunner) fetcher(ctx context.Context, req *monitorTask) time.Dur
 
 	stdout, err := cmd.Output()
 	if err != nil {
-		t.errors <- err
+		slog.Error("failed to fetch latest video", slog.String("channel", req.Subscription.URL), slog.Any("error", err))
 		return time.Duration(0)
 	}
 

@@ -1,16 +1,15 @@
 import * as O from 'fp-ts/Option'
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { take, timer } from 'rxjs'
 import { downloadsState } from '../atoms/downloads'
 import { rpcPollingTimeState } from '../atoms/rpc'
 import { serverAddressAndPortState } from '../atoms/settings'
 import { connectedState } from '../atoms/status'
-import { useSubscription } from '../hooks/observable'
 import { useToast } from '../hooks/toast'
 import { useI18n } from '../hooks/useI18n'
 import { useRPC } from '../hooks/useRPC'
-import { datetimeCompareFunc, isRPCResponse } from '../utils'
+import { datetimeCompareFunc } from '../utils'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 
 interface Props extends React.HTMLAttributes<HTMLBaseElement> { }
@@ -42,40 +41,40 @@ const SocketSubscriber: React.FC<Props> = () => {
     }
   }, [connected])
 
-  useSubscription(
-    client.socket$,
-    event => {
-      if (!isRPCResponse(event)) { return }
-      if (!Array.isArray(event.result)) { return }
+  const pollRunning = useCallback(async () => {
+    try {
+      const response = await client.running()
+      if (!response || response.error) { return }
+      if (!Array.isArray(response.result)) { return }
 
-      if (event.result) {
-        return setDownloads(
-          O.of(event.result
+      if (response.result) {
+        setDownloads(
+          O.of(response.result
             .filter(f => !!f.info.url).sort((a, b) => datetimeCompareFunc(
               b.info.created_at,
               a.info.created_at,
             )),
           )
         )
+      } else {
+        setDownloads(O.none)
       }
-      setDownloads(O.none)
-    },
-    err => {
+    } catch (err) {
       console.error(err)
       pushMessage(
         `${i18n.t('rpcConnErr')} (${serverAddressAndPort})`,
         "error"
-      ),
-        navigate(`/error`)
+      )
+      navigate(`/error`)
     }
-  )
+  }, [client, setDownloads, serverAddressAndPort, i18n, pushMessage, navigate])
 
   useEffect(() => {
     if (connected) {
-      const sub = timer(0, rpcPollingTime).subscribe(() => client.running())
+      const sub = timer(0, rpcPollingTime).subscribe(() => pollRunning())
       return () => sub.unsubscribe()
     }
-  }, [connected, client, rpcPollingTime])
+  }, [connected, pollRunning, rpcPollingTime])
 
   return null
 }
