@@ -2,8 +2,8 @@
 
 ## Summary
 - Total: 24
-- Complete: 0
-- In Progress: 5
+- Complete: 5
+- In Progress: 0
 - Pending: 19
 - Uncompletable: 0
 
@@ -14,7 +14,7 @@
 - **Phase:** 0
 - **Files:** server/internal/process.go
 - **Dependencies:** none
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-1
 - **Failure Log:**
@@ -24,7 +24,7 @@
 - **Phase:** 0
 - **Files:** server/rest/handlers.go
 - **Dependencies:** none
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-2
 - **Failure Log:**
@@ -34,7 +34,7 @@
 - **Phase:** 0
 - **Files:** server/internal/livestream/monitor.go
 - **Dependencies:** none
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-3
 - **Failure Log:**
@@ -44,7 +44,7 @@
 - **Phase:** 0
 - **Files:** server/server.go, server/middleware/jwt.go
 - **Dependencies:** none
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-4
 - **Failure Log:**
@@ -54,7 +54,7 @@
 - **Phase:** 0
 - **Files:** Dockerfile
 - **Dependencies:** none
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-5
 - **Failure Log:**
