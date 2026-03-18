@@ -74,3 +74,18 @@
 | 02:25 | assigned | TASK-015 | worker-18 | attempt 1 — implement StatusErrored |
 | 02:25 | assigned | TASK-022 | worker-19 | attempt 1 — replace EventBus with channels |
 | 02:25 | assigned | TASK-024 | worker-20 | attempt 1 — fix subscription errors deadlock |
+| 02:28 | completed | TASK-011 | worker-16 | cherry-pick 9576745 |
+| 02:28 | gate-pass | TASK-011 | — | build OK, vet OK, conformance OK |
+| 02:28 | merged | TASK-011 | — | integration@dce53b7 |
+| 02:28 | completed | TASK-013 | worker-17 | cherry-pick 30e68b8 |
+| 02:28 | gate-pass | TASK-013 | — | build OK, vet OK, conformance OK |
+| 02:28 | merged | TASK-013 | — | integration@e7dd30c |
+| 02:29 | completed | TASK-015 | worker-18 | cherry-pick 8f0711a (conflict resolved) |
+| 02:29 | gate-pass | TASK-015 | — | build OK, vet OK, conformance OK |
+| 02:29 | merged | TASK-015 | — | integration@bd6a391 |
+| 02:29 | completed | TASK-024 | worker-20 | cherry-pick ca03bfd |
+| 02:29 | gate-pass | TASK-024 | — | build OK, vet OK, conformance OK |
+| 02:29 | merged | TASK-024 | — | integration@abc2ead |
+| 02:30 | completed | TASK-022 | worker-19 | coordinator-assisted: worker edits applied manually |
+| 02:30 | gate-pass | TASK-022 | — | build OK, vet OK, no EventBus refs remain |
+| 02:30 | merged | TASK-022 | — | integration@486e824 |
