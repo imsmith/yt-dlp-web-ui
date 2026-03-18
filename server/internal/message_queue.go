@@ -69,9 +69,21 @@ func (m *MessageQueue) downloadConsumer() {
 			)
 			if p.Livestream {
 				// livestreams have higher priorty and they ignore the semaphore
-				go p.Start()
+				go func() {
+					if err := p.Start(); err != nil {
+						slog.Error("process failed to start",
+							slog.String("id", p.getShortId()),
+							slog.Any("err", err),
+						)
+					}
+				}()
 			} else {
-				p.Start()
+				if err := p.Start(); err != nil {
+					slog.Error("process failed to start",
+						slog.String("id", p.getShortId()),
+						slog.Any("err", err),
+					)
+				}
 			}
 		}
 	}, false)

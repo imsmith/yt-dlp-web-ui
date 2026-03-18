@@ -62,7 +62,7 @@ type Process struct {
 // Resembles a JSON Object in order to Unmarshal it later.
 // This approach is anyhow not perfect: quotes are not escaped properly.
 // Each process is not identified by its PID but by a UUIDv4
-func (p *Process) Start() {
+func (p *Process) Start() error {
 	// escape bash variable escaping and command piping, you'll never know
 	// what they might come with...
 	p.Params = slices.DeleteFunc(p.Params, func(e string) bool {
@@ -119,18 +119,18 @@ func (p *Process) Start() {
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		slog.Error("failed to get a stdout pipe", slog.Any("err", err))
-		panic(err)
+		return fmt.Errorf("stdout pipe: %w", err)
 	}
 
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
 		slog.Error("failed to get a stderr pipe", slog.Any("err", err))
-		panic(err)
+		return fmt.Errorf("stderr pipe: %w", err)
 	}
 
 	if err := cmd.Start(); err != nil {
 		slog.Error("failed to start yt-dlp process", slog.Any("err", err))
-		panic(err)
+		return fmt.Errorf("start yt-dlp: %w", err)
 	}
 
 	p.proc = cmd.Process
@@ -149,6 +149,8 @@ func (p *Process) Start() {
 	go p.detectYtDlpErrors(stderr)
 
 	cmd.Wait()
+
+	return nil
 }
 
 func produceLogs(r io.Reader, logs chan<- []byte) {
