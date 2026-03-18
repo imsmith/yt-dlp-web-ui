@@ -270,7 +270,10 @@ func newServer(c serverConfig) *http.Server {
 	r.Route("/log", logging.ApplyRouter(observableLogger))
 
 	// Status
-	r.Route("/status", status.ApplyRouter(c.mdb))
+	r.Route("/status", func(r chi.Router) {
+		r.Use(middlewares.ApplyAuthenticationByConfig)
+		status.ApplyRouter(c.mdb)(r)
+	})
 
 	// Subscriptions
 	r.Route("/subscriptions", subscription.Container(c.db, cronTaskRunner).ApplyRouter())
