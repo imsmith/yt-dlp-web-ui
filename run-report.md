@@ -54,3 +54,18 @@
 | 02:15 | assigned | TASK-012 | worker-13 | attempt 1 — validate download output path |
 | 02:15 | assigned | TASK-016 | worker-14 | attempt 1 — fix config precedence |
 | 02:15 | assigned | TASK-023 | worker-15 | attempt 1 — fix ParseURL data race |
+| 02:20 | completed | TASK-007 | worker-11 | cherry-pick 48f1e21 |
+| 02:20 | gate-pass | TASK-007 | — | build OK, vet OK, conformance OK |
+| 02:20 | merged | TASK-007 | — | integration@e17cab9 |
+| 02:21 | completed | TASK-010 | worker-12 | cherry-pick 749b829 (conflict resolved) |
+| 02:21 | gate-pass | TASK-010 | — | build OK, vet OK, conformance OK |
+| 02:21 | merged | TASK-010 | — | integration@4f845a5 |
+| 02:21 | completed | TASK-023 | worker-15 | cherry-pick cec1559 |
+| 02:21 | gate-pass | TASK-023 | — | build OK, vet OK, conformance OK |
+| 02:21 | merged | TASK-023 | — | integration@f015b6f |
+| 02:22 | completed | TASK-012 | worker-13 | cherry-pick a8ff768 (conflict resolved) |
+| 02:22 | gate-pass | TASK-012 | — | build OK, vet OK, conformance OK |
+| 02:22 | merged | TASK-012 | — | integration@eac209e |
+| 02:23 | completed | TASK-016 | worker-14 | cherry-pick d12b0ff (conflict resolved) |
+| 02:23 | gate-pass | TASK-016 | — | build OK, vet OK, conformance OK |
+| 02:23 | merged | TASK-016 | — | integration@3e154db |
