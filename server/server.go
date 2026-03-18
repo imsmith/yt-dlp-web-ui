@@ -246,7 +246,7 @@ func newServer(c serverConfig) *http.Server {
 
 	// Authentication routes
 	r.Route("/auth", func(r chi.Router) {
-		r.Post("/login", user.Login)
+		r.With(middlewares.RateLimitLogin).Post("/login", user.Login)
 		r.Get("/logout", user.Logout)
 
 		r.Route("/openid", func(r chi.Router) {
