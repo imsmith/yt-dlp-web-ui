@@ -125,7 +125,15 @@ func DeleteFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := os.Remove(req.Path); err != nil {
+	cleanedPath := filepath.Clean(req.Path)
+	cleanedRoot := filepath.Clean(config.Instance().DownloadPath)
+
+	if !strings.HasPrefix(cleanedPath, cleanedRoot+string(filepath.Separator)) && cleanedPath != cleanedRoot {
+		http.Error(w, "forbidden: path is outside download directory", http.StatusForbidden)
+		return
+	}
+
+	if err := os.Remove(cleanedPath); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
