@@ -2,6 +2,7 @@ package formats
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"os/exec"
 	"sync"
@@ -28,25 +29,26 @@ func ParseURL(url string) (*Metadata, error) {
 	best := &Format{}
 
 	var (
-		wg            sync.WaitGroup
-		decodingError error
+		wg        sync.WaitGroup
+		infoErr   error
+		bestErr   error
 	)
 
 	wg.Add(2)
 
 	go func() {
-		decodingError = json.Unmarshal(stdout, &info)
+		infoErr = json.Unmarshal(stdout, &info)
 		wg.Done()
 	}()
 
 	go func() {
-		decodingError = json.Unmarshal(stdout, &best)
+		bestErr = json.Unmarshal(stdout, &best)
 		wg.Done()
 	}()
 
 	wg.Wait()
 
-	if decodingError != nil {
+	if err := errors.Join(infoErr, bestErr); err != nil {
 		return nil, err
 	}
 
