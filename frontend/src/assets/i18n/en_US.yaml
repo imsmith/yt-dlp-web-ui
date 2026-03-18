@@ -38,6 +38,8 @@ keys:
   newDownloadButton: New download
   homeButtonLabel: Home
   archiveButtonLabel: Archive
+  filesButtonLabel: Files
+  livestreamButtonLabel: Livestream
   settingsButtonLabel: Settings
   rpcAuthenticationLabel: RPC authentication
   themeTogglerLabel: Theme toggler

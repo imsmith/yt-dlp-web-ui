@@ -139,7 +139,7 @@ export default function Layout() {
                 <ListItemIcon>
                   <CloudDownloadIcon />
                 </ListItemIcon>
-                <ListItemText primary={i18n.t('archiveButtonLabel')} />
+                <ListItemText primary={i18n.t('filesButtonLabel')} />
               </ListItemButton>
             </Link>
             <Link to={'/subscriptions'} style={
@@ -178,7 +178,7 @@ export default function Layout() {
                 <ListItemIcon>
                   <LiveTvIcon />
                 </ListItemIcon>
-                <ListItemText primary={i18n.t('archiveButtonLabel')} />
+                <ListItemText primary={i18n.t('livestreamButtonLabel')} />
               </ListItemButton>
             </Link>
             <Link to={'/log'} style={
