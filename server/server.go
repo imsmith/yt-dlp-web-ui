@@ -96,6 +96,17 @@ func RunBlocking(rc *RunConfig) {
 	slog.SetDefault(logger)
 	// ----------------------------------------------------------------
 
+	// ---- JWT_SECRET VALIDATION --------------------------------------
+	if conf.RequireAuth {
+		if err := middlewares.ValidateJWTSecret(); err != nil {
+			slog.Error("CRITICAL: weak or missing JWT_SECRET — authentication has been disabled",
+				slog.String("reason", err.Error()),
+			)
+			conf.RequireAuth = false
+		}
+	}
+	// ----------------------------------------------------------------
+
 	db, err := sql.Open("sqlite", conf.LocalDatabasePath)
 	if err != nil {
 		slog.Error("failed to open database", slog.String("err", err.Error()))
