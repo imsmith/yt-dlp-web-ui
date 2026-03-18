@@ -31,6 +31,7 @@ type Config struct {
 	OpenIdRedirectURL    string   `yaml:"openid_redirect_url"`
 	OpenIdEmailWhitelist []string `yaml:"openid_email_whitelist"`
 	FrontendPath         string   `yaml:"frontend_path"`
+	AllowedOrigins       []string `yaml:"allowed_origins"`
 	AutoArchive          bool     `yaml:"auto_archive"`
 	Twitch               struct {
 		ClientId      string        `yaml:"client_id"`

@@ -173,6 +173,10 @@ func RunBlocking(rc *RunConfig) {
 		return
 	}
 
+	if len(conf.AllowedOrigins) == 0 {
+		slog.Warn("allowed_origins is not configured; CORS will allow all origins")
+	}
+
 	slog.Info("yt-dlp-webui started", slog.String("address", address))
 
 	if err := srv.Serve(listener); err != nil {
@@ -191,8 +195,20 @@ func newServer(c serverConfig) *http.Server {
 
 	r := chi.NewRouter()
 
+	allowedOrigins := config.Instance().AllowedOrigins
+
 	corsMiddleware := cors.New(cors.Options{
-		AllowedOrigins: []string{"*"},
+		AllowOriginFunc: func(r *http.Request, origin string) bool {
+			if len(allowedOrigins) == 0 {
+				return true
+			}
+			for _, allowed := range allowedOrigins {
+				if allowed == origin {
+					return true
+				}
+			}
+			return false
+		},
 		AllowedMethods: []string{
 			http.MethodHead,
 			http.MethodGet,
