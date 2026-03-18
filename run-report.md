@@ -93,3 +93,68 @@
 | 02:32 | assigned | TASK-019 | worker-22 | attempt 1 — sidebar label fix |
 | 02:32 | assigned | TASK-020 | worker-23 | attempt 1 — toast duration fix |
 | 02:32 | assigned | TASK-021 | worker-24 | attempt 1 — HTTP polling for Running |
+| 03:31 | completed | TASK-019 | worker-22 | cherry-pick e59e1b4 |
+| 03:31 | gate-pass | TASK-019 | — | frontend build OK, conformance OK |
+| 03:31 | merged | TASK-019 | — | integration@ad1bfe2 |
+| 03:31 | completed | TASK-020 | worker-23 | cherry-pick c2c70a8 |
+| 03:31 | gate-pass | TASK-020 | — | frontend build OK, conformance OK |
+| 03:31 | merged | TASK-020 | — | integration@d0ddb09 |
+| 03:32 | completed | TASK-021 | worker-24 | cherry-pick 666ccb3 |
+| 03:32 | gate-pass | TASK-021 | — | frontend build OK, conformance OK |
+| 03:32 | merged | TASK-021 | — | integration@7ef42d9 |
+| 03:40 | completed | TASK-014 | worker-21 | coordinator-assisted, rate limiter applied |
+| 03:40 | gate-pass | TASK-014 | — | build OK, vet OK, conformance OK |
+| 03:40 | merged | TASK-014 | — | integration@615d27d |
+| 03:43 | final-build | — | coordinator | go build OK, go vet OK, pnpm build OK |
+| 03:43 | completed | — | coordinator | ALL 24 TASKS COMPLETE |
+
+## Final Summary
+
+**Completed:** 2026-03-18T03:43:42Z
+**Duration:** ~1h50m
+**Integration branch:** integration @ 615d27d
+**Total tasks:** 24/24 complete
+**Uncompletable:** 0
+**Total merges (cherry-picks):** 22 (20 from workers, 2 coordinator-assisted)
+**Total reverts:** 0
+**Gate failures:** 0
+**Retries:** 0
+
+### Completed Tasks by Phase
+
+**Phase 0 — Stop the Bleeding (7/7):**
+- TASK-001: panic→error returns in process.go
+- TASK-002: missing return after decode errors in handlers.go
+- TASK-003: mutex on livestream Monitor.streams
+- TASK-004: JWT_SECRET validation at startup
+- TASK-005: remove hardcoded JWT_SECRET from Dockerfile
+- TASK-006: DeleteFile path traversal fix
+- TASK-007: ListDownloaded path traversal fix
+
+**Phase 1 — Security Hardening (7/7):**
+- TASK-008: default RequireAuth to true
+- TASK-009: blocklist dangerous yt-dlp flags
+- TASK-010: CORS origin restriction
+- TASK-011: SendFile/DownloadFile path validation
+- TASK-012: validate download output path
+- TASK-013: auth middleware on /status endpoint
+- TASK-014: login rate limiting
+
+**Phase 2 — Stabilization (6/6):**
+- TASK-015: implement StatusErrored
+- TASK-016: fix config precedence (CLI > YAML)
+- TASK-017: fix lockFileExists bug
+- TASK-018: delete dead code (balancer, pool, worker)
+- TASK-019: fix sidebar mislabeling
+- TASK-020: extend error toast duration + dismiss button
+
+**Phase 3 — Architecture Simplification (4/4):**
+- TASK-021: HTTP polling instead of WebSocket for Running
+- TASK-022: replace EventBus with channels
+- TASK-023: fix ParseURL data race
+- TASK-024: fix subscription errors channel deadlock
+
+### Notes
+- 2 tasks (TASK-022, TASK-014) required coordinator-assisted completion due to worker Bash permission issues
+- All cherry-picks with conflicts were resolved cleanly by the coordinator
+- Final build verification: `go build`, `go vet`, and `pnpm build` all pass
