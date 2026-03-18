@@ -2,8 +2,8 @@
 
 ## Summary
 - Total: 24
-- Complete: 5
-- In Progress: 5
+- Complete: 10
+- In Progress: 0
 - Pending: 14
 - Uncompletable: 0
 
@@ -64,7 +64,7 @@
 - **Phase:** 0
 - **Files:** server/filebrowser/handlers.go
 - **Dependencies:** none
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-6
 - **Failure Log:**
@@ -86,7 +86,7 @@
 - **Phase:** 1
 - **Files:** main.go
 - **Dependencies:** TASK-004
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-7
 - **Failure Log:**
@@ -96,7 +96,7 @@
 - **Phase:** 1
 - **Files:** server/internal/process.go
 - **Dependencies:** TASK-001
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-8
 - **Failure Log:**
@@ -178,7 +178,7 @@
 - **Phase:** 2
 - **Files:** server/dbutil/migrate.go
 - **Dependencies:** none
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-9
 - **Failure Log:**
@@ -188,7 +188,7 @@
 - **Phase:** 2
 - **Files:** server/internal/balancer.go (delete), server/internal/pool.go (delete), server/internal/worker.go (delete)
 - **Dependencies:** none
-- **Status:** in-progress
+- **Status:** complete
 - **Attempts:** 1
 - **Agent:** worker-10
 - **Failure Log:**

@@ -34,3 +34,18 @@
 | 02:04 | assigned | TASK-009 | worker-8 | attempt 1 — blocklist dangerous yt-dlp flags |
 | 02:04 | assigned | TASK-017 | worker-9 | attempt 1 — fix lockFileExists bug |
 | 02:04 | assigned | TASK-018 | worker-10 | attempt 1 — delete dead code files |
+| 02:12 | completed | TASK-006 | worker-6 | cherry-pick f1949ce |
+| 02:12 | gate-pass | TASK-006 | — | build OK, vet OK, conformance OK |
+| 02:12 | merged | TASK-006 | — | integration@d1d55d2 |
+| 02:12 | completed | TASK-008 | worker-7 | cherry-pick 555285b |
+| 02:12 | gate-pass | TASK-008 | — | build OK, vet OK, conformance OK |
+| 02:12 | merged | TASK-008 | — | integration@d81167e |
+| 02:13 | completed | TASK-009 | worker-8 | cherry-pick 4ea699e (conflict resolved) |
+| 02:13 | gate-pass | TASK-009 | — | build OK, vet OK, conformance OK |
+| 02:13 | merged | TASK-009 | — | integration@f674d87 |
+| 02:13 | completed | TASK-017 | worker-9 | cherry-pick 65bdcb3 |
+| 02:13 | gate-pass | TASK-017 | — | build OK, vet OK, conformance OK |
+| 02:13 | merged | TASK-017 | — | integration@62ecb97 |
+| 02:14 | completed | TASK-018 | worker-10 | cherry-pick 6fdad17 (conflict resolved) |
+| 02:14 | gate-pass | TASK-018 | — | build OK, vet OK, conformance OK |
+| 02:14 | merged | TASK-018 | — | integration@1b0aab2 |
