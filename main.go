@@ -58,7 +58,7 @@ func init() {
 	flag.BoolVar(&enableFileLogging, "fl", false, "enable outputting logs to a file")
 	flag.StringVar(&logFile, "lf", "yt-dlp-webui.log", "set log file location")
 
-	flag.BoolVar(&requireAuth, "auth", false, "Enable RPC authentication")
+	flag.BoolVar(&requireAuth, "auth", true, "Enable RPC authentication (enabled by default, use -auth=false to disable)")
 	flag.StringVar(&username, "user", userFromEnv, "Username required for auth")
 	flag.StringVar(&password, "pass", passFromEnv, "Password required for auth")
 
@@ -96,6 +96,10 @@ func main() {
 		c.RequireAuth = requireAuth
 		c.Username = username
 		c.Password = password
+	}
+
+	if !requireAuth {
+		log.Println(cli.BgRed, "WARNING", cli.Reset, "Authentication is disabled. The server is accessible without credentials.")
 	}
 
 	// limit concurrent downloads for systems with 2 or less logical cores
