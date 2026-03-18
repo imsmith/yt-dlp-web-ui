@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log/slog"
 
-	evbus "github.com/asaskevich/EventBus"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/config"
 	"golang.org/x/sync/semaphore"
 )
@@ -14,7 +13,8 @@ const queueName = "process:pending"
 
 type MessageQueue struct {
 	concurrency int
-	eventBus    evbus.Bus
+	downloadCh  chan *Process
+	metadataCh  chan *Process
 }
 
 // Creates a new message queue.
@@ -30,16 +30,18 @@ func NewMessageQueue() (*MessageQueue, error) {
 
 	return &MessageQueue{
 		concurrency: qs,
-		eventBus:    evbus.New(),
+		downloadCh:  make(chan *Process, 256),
+		metadataCh:  make(chan *Process, 256),
 	}, nil
 }
 
-// Publish a message to the queue and set the task to a peding state.
+// Publish a message to the queue and set the task to a pending state.
 func (m *MessageQueue) Publish(p *Process) {
 	// needs to have an id set before
 	p.SetPending()
 
-	m.eventBus.Publish(queueName, p)
+	m.downloadCh <- p
+	m.metadataCh <- p
 }
 
 func (m *MessageQueue) SetupConsumers() {
@@ -47,61 +49,65 @@ func (m *MessageQueue) SetupConsumers() {
 	go m.metadataSubscriber()
 }
 
-// Setup the consumer listener which subscribes to the changes to the producer
-// channel and triggers the "download" action.
+// Setup the consumer listener which reads from the channel and triggers the
+// "download" action.
 func (m *MessageQueue) downloadConsumer() {
 	sem := semaphore.NewWeighted(int64(m.concurrency))
 
-	m.eventBus.SubscribeAsync(queueName, func(p *Process) {
+	for p := range m.downloadCh {
 		sem.Acquire(context.Background(), 1)
-		defer sem.Release(1)
 
-		slog.Info("received process from event bus",
-			slog.String("bus", queueName),
+		slog.Info("received process from channel",
+			slog.String("queue", queueName),
 			slog.String("consumer", "downloadConsumer"),
 			slog.String("id", p.getShortId()),
 		)
 
 		if p.Progress.Status != StatusCompleted {
 			slog.Info("started process",
-				slog.String("bus", queueName),
+				slog.String("queue", queueName),
 				slog.String("id", p.getShortId()),
 			)
 			if p.Livestream {
-				// livestreams have higher priorty and they ignore the semaphore
-				go func() {
+				// livestreams have higher priority and they ignore the semaphore
+				go func(p *Process) {
+					defer sem.Release(1)
 					if err := p.Start(); err != nil {
 						slog.Error("process failed to start",
 							slog.String("id", p.getShortId()),
 							slog.Any("err", err),
 						)
 					}
-				}()
+				}(p)
 			} else {
-				if err := p.Start(); err != nil {
-					slog.Error("process failed to start",
-						slog.String("id", p.getShortId()),
-						slog.Any("err", err),
-					)
-				}
+				func(p *Process) {
+					defer sem.Release(1)
+					if err := p.Start(); err != nil {
+						slog.Error("process failed to start",
+							slog.String("id", p.getShortId()),
+							slog.Any("err", err),
+						)
+					}
+				}(p)
 			}
+		} else {
+			sem.Release(1)
 		}
-	}, false)
+	}
 }
 
-// Setup the metadata consumer listener which subscribes to the changes to the
-// producer channel and adds metadata to each download.
+// Setup the metadata consumer listener which reads from the channel and adds
+// metadata to each download.
 func (m *MessageQueue) metadataSubscriber() {
 	// How many concurrent metadata fetcher jobs are spawned
 	// Since there's ongoing downloads, 1 job at time seems a good compromise
 	sem := semaphore.NewWeighted(1)
 
-	m.eventBus.SubscribeAsync(queueName, func(p *Process) {
+	for p := range m.metadataCh {
 		sem.Acquire(context.Background(), 1)
-		defer sem.Release(1)
 
-		slog.Info("received process from event bus",
-			slog.String("bus", queueName),
+		slog.Info("received process from channel",
+			slog.String("queue", queueName),
 			slog.String("consumer", "metadataConsumer"),
 			slog.String("id", p.getShortId()),
 		)
@@ -111,14 +117,18 @@ func (m *MessageQueue) metadataSubscriber() {
 				slog.String("id", p.getShortId()),
 				slog.Int("status", p.Progress.Status),
 			)
-			return
+			sem.Release(1)
+			continue
 		}
 
-		if err := p.SetMetadata(); err != nil {
-			slog.Error("failed to retrieve metadata",
-				slog.String("id", p.getShortId()),
-				slog.String("err", err.Error()),
-			)
-		}
-	}, false)
+		func(p *Process) {
+			defer sem.Release(1)
+			if err := p.SetMetadata(); err != nil {
+				slog.Error("failed to retrieve metadata",
+					slog.String("id", p.getShortId()),
+					slog.String("err", err.Error()),
+				)
+			}
+		}(p)
+	}
 }
