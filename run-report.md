@@ -69,3 +69,8 @@
 | 02:23 | completed | TASK-016 | worker-14 | cherry-pick d12b0ff (conflict resolved) |
 | 02:23 | gate-pass | TASK-016 | — | build OK, vet OK, conformance OK |
 | 02:23 | merged | TASK-016 | — | integration@3e154db |
+| 02:25 | assigned | TASK-011 | worker-16 | attempt 1 — SendFile/DownloadFile path fix |
+| 02:25 | assigned | TASK-013 | worker-17 | attempt 1 — auth middleware on /status |
+| 02:25 | assigned | TASK-015 | worker-18 | attempt 1 — implement StatusErrored |
+| 02:25 | assigned | TASK-022 | worker-19 | attempt 1 — replace EventBus with channels |
+| 02:25 | assigned | TASK-024 | worker-20 | attempt 1 — fix subscription errors deadlock |

@@ -3,8 +3,8 @@
 ## Summary
 - Total: 24
 - Complete: 15
-- In Progress: 0
-- Pending: 9
+- In Progress: 5
+- Pending: 4
 - Uncompletable: 0
 
 ## Phase 0: Stop the Bleeding
@@ -116,9 +116,9 @@
 - **Phase:** 1
 - **Files:** server/filebrowser/handlers.go
 - **Dependencies:** TASK-006
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-16
 - **Failure Log:**
 
 ### TASK-012
@@ -136,9 +136,9 @@
 - **Phase:** 1
 - **Files:** server/server.go
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-17
 - **Failure Log:**
 
 ### TASK-014
@@ -158,9 +158,9 @@
 - **Phase:** 2
 - **Files:** server/internal/process.go, server/internal/common_types.go
 - **Dependencies:** TASK-001
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-18
 - **Failure Log:**
 
 ### TASK-016
@@ -230,9 +230,9 @@
 - **Phase:** 3
 - **Files:** server/internal/message_queue.go, go.mod, go.sum
 - **Dependencies:** TASK-018
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-19
 - **Failure Log:**
 
 ### TASK-023
@@ -250,7 +250,7 @@
 - **Phase:** 3
 - **Files:** server/subscription/task/runner.go
 - **Dependencies:** none
-- **Status:** pending
-- **Attempts:** 0
-- **Agent:** unassigned
+- **Status:** in-progress
+- **Attempts:** 1
+- **Agent:** worker-20
 - **Failure Log:**
