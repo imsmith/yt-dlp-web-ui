@@ -1,4 +1,3 @@
-import * as O from 'fp-ts/Option'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { downloadsState } from '../atoms/downloads'
@@ -45,15 +44,14 @@ const SocketSubscriber: React.FC<Props> = () => {
 
       if (Array.isArray(result) && result.length > 0) {
         setDownloads(
-          O.of(result
+          result
             .filter((f: any) => !!f.info.url).sort((a: any, b: any) => datetimeCompareFunc(
               b.info.created_at,
               a.info.created_at,
-            )),
-          )
+            ))
         )
       } else {
-        setDownloads(O.none)
+        setDownloads(null)
       }
     })
 

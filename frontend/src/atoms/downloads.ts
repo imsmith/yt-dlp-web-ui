@@ -1,13 +1,8 @@
-import * as O from 'fp-ts/Option'
-import { pipe } from 'fp-ts/lib/function'
 import { RPCResult } from '../types'
 import { atom } from 'jotai'
 
-export const downloadsState = atom<O.Option<RPCResult[]>>(O.none)
+export const downloadsState = atom<RPCResult[] | null>(null)
 
-export const loadingDownloadsState = atom<boolean>((get) => O.isNone(get(downloadsState)))
+export const loadingDownloadsState = atom<boolean>((get) => get(downloadsState) === null)
 
-export const activeDownloadsState = atom<RPCResult[]>((get) => pipe(
-  get(downloadsState),
-  O.getOrElse(() => new Array<RPCResult>())
-))
+export const activeDownloadsState = atom<RPCResult[]>((get) => get(downloadsState) ?? [])

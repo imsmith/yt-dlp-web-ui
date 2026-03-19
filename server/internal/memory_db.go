@@ -1,25 +1,25 @@
 package internal
 
 import (
-	"encoding/gob"
+	"context"
+	"database/sql"
+	"encoding/json"
 	"errors"
 	"log/slog"
-	"os"
-	"path/filepath"
 	"sync"
 
 	"github.com/google/uuid"
-	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/config"
 )
 
 var memDbEvents = make(chan *Process)
 
-// In-Memory Thread-Safe Key-Value Storage with optional persistence
+// In-Memory Thread-Safe Key-Value Storage with SQLite persistence
 type MemoryDB struct {
 	table     map[string]*Process
 	mu        sync.RWMutex
 	observers map[chan []ProcessResponse]struct{}
 	obsMu     sync.Mutex
+	db        *sql.DB
 }
 
 func NewMemoryDB() *MemoryDB {
@@ -27,6 +27,11 @@ func NewMemoryDB() *MemoryDB {
 		table:     make(map[string]*Process),
 		observers: make(map[chan []ProcessResponse]struct{}),
 	}
+}
+
+// SetDB sets the SQLite database for persistence. Must be called before Persist/Restore.
+func (m *MemoryDB) SetDB(db *sql.DB) {
+	m.db = db
 }
 
 // Get a process pointer given its id
@@ -96,47 +101,79 @@ func (m *MemoryDB) All() *[]ProcessResponse {
 	return &running
 }
 
-// Persist the database in a single file named "session.dat"
+// Persist the database to SQLite.
+// Each process is stored as a JSON blob keyed by its ID.
 func (m *MemoryDB) Persist() error {
+	if m.db == nil {
+		return errors.New("no database configured for persistence")
+	}
+
 	running := m.All()
 
-	sf := filepath.Join(config.Instance().SessionFilePath, "session.dat")
-
-	fd, err := os.Create(sf)
+	ctx := context.Background()
+	tx, err := m.db.BeginTx(ctx, nil)
 	if err != nil {
-		return errors.Join(errors.New("failed to persist session"), err)
+		return errors.Join(errors.New("failed to begin persist transaction"), err)
+	}
+	defer tx.Rollback()
+
+	// Clear old session data and insert current state
+	if _, err := tx.ExecContext(ctx, "DELETE FROM sessions"); err != nil {
+		return err
 	}
 
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	session := Session{Processes: *running}
+	stmt, err := tx.PrepareContext(ctx, "INSERT INTO sessions (id, data) VALUES (?, ?)")
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
 
-	if err := gob.NewEncoder(fd).Encode(session); err != nil {
-		return errors.Join(errors.New("failed to persist session"), err)
+	for _, proc := range *running {
+		data, err := json.Marshal(proc)
+		if err != nil {
+			slog.Warn("failed to marshal process for persist", slog.String("id", proc.Id), slog.Any("err", err))
+			continue
+		}
+		if _, err := stmt.ExecContext(ctx, proc.Id, string(data)); err != nil {
+			slog.Warn("failed to persist process", slog.String("id", proc.Id), slog.Any("err", err))
+			continue
+		}
 	}
 
-	return nil
+	return tx.Commit()
 }
 
-// Restore a persisted state
+// Restore a persisted state from SQLite
 func (m *MemoryDB) Restore(mq *MessageQueue) {
-	sf := filepath.Join(config.Instance().SessionFilePath, "session.dat")
+	if m.db == nil {
+		slog.Warn("no database configured, skipping session restore")
+		return
+	}
 
-	fd, err := os.Open(sf)
+	ctx := context.Background()
+	rows, err := m.db.QueryContext(ctx, "SELECT id, data FROM sessions")
 	if err != nil {
+		slog.Warn("failed to query sessions for restore", slog.Any("err", err))
 		return
 	}
-
-	var session Session
-
-	if err := gob.NewDecoder(fd).Decode(&session); err != nil {
-		return
-	}
+	defer rows.Close()
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	for _, proc := range session.Processes {
+	for rows.Next() {
+		var id, data string
+		if err := rows.Scan(&id, &data); err != nil {
+			slog.Warn("failed to scan session row", slog.Any("err", err))
+			continue
+		}
+
+		var proc ProcessResponse
+		if err := json.Unmarshal([]byte(data), &proc); err != nil {
+			slog.Warn("failed to unmarshal session data", slog.String("id", id), slog.Any("err", err))
+			continue
+		}
+
 		restored := &Process{
 			Id:       proc.Id,
 			Url:      proc.Info.URL,

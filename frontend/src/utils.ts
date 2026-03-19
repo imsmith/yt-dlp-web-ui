@@ -1,5 +1,4 @@
 import { blue, red } from '@mui/material/colors'
-import { pipe } from 'fp-ts/lib/function'
 import { Accent, ThemeNarrowed } from './atoms/settings'
 import { ProcessStatus } from './types'
 
@@ -71,12 +70,8 @@ export function mapProcessStatus(status: ProcessStatus) {
 export const prefersDarkMode = () =>
   window.matchMedia('(prefers-color-scheme: dark)').matches
 
-export const base64URLEncode = (s: string) => pipe(
-  s,
-  s => String.fromCodePoint(...new TextEncoder().encode(s)),
-  btoa,
-  encodeURIComponent
-)
+export const base64URLEncode = (s: string) =>
+  encodeURIComponent(btoa(String.fromCodePoint(...new TextEncoder().encode(s))))
 
 export const getAccentValue = (accent: Accent, mode: ThemeNarrowed) => {
   switch (accent) {

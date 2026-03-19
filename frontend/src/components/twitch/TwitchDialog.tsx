@@ -15,8 +15,6 @@ import {
   Typography
 } from '@mui/material'
 import { TransitionProps } from '@mui/material/transitions'
-import { matchW } from 'fp-ts/lib/Either'
-import { pipe } from 'fp-ts/lib/function'
 import { useAtomValue } from 'jotai'
 import { forwardRef, startTransition, useState } from 'react'
 import { serverURL } from '../../atoms/settings'
@@ -47,21 +45,17 @@ const TwitchDialog: React.FC<Props> = ({ open, onClose }) => {
   const baseURL = useAtomValue(serverURL)
 
   const submit = async (channelURL: string) => {
-    const task = ffetch<void>(`${baseURL}/twitch/user`, {
-      method: 'POST',
-      body: JSON.stringify({
-        user: channelURL.split('/').at(-1)
+    try {
+      await ffetch<void>(`${baseURL}/twitch/user`, {
+        method: 'POST',
+        body: JSON.stringify({
+          user: channelURL.split('/').at(-1)
+        })
       })
-    })
-    const either = await task()
-
-    pipe(
-      either,
-      matchW(
-        (l) => pushMessage(l, 'error'),
-        (_) => onClose()
-      )
-    )
+      onClose()
+    } catch (e) {
+      pushMessage(String(e), 'error')
+    }
   }
 
   return (

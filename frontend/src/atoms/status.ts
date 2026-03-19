@@ -1,6 +1,3 @@
-import { pipe } from 'fp-ts/lib/function'
-import { of } from 'fp-ts/lib/Task'
-import { getOrElse } from 'fp-ts/lib/TaskEither'
 import { ffetch } from '../lib/httpClient'
 import { RPCVersion } from '../types'
 import { rpcClientState } from './rpc'
@@ -20,13 +17,13 @@ export const availableDownloadPathsState = atom(async (get) => {
     .catch(() => [] as string[])
 })
 
-export const ytdlpRpcVersionState = atom<Promise<RPCVersion>>(async (get) => await pipe(
-  ffetch<RPCVersion>(`${get(serverURL)}/api/v1/version`),
-  getOrElse(() => pipe(
-    {
+export const ytdlpRpcVersionState = atom<Promise<RPCVersion>>(async (get) => {
+  try {
+    return await ffetch<RPCVersion>(`${get(serverURL)}/api/v1/version`)
+  } catch {
+    return {
       rpcVersion: 'unknown version',
       ytdlpVersion: 'unknown version',
-    },
-    of
-  )),
-)())
+    }
+  }
+})

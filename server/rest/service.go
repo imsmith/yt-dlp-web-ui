@@ -272,9 +272,10 @@ func (s *Service) UpdateExecutable() error {
 	return updater.UpdateExecutable()
 }
 
+// Version can be overridden at build time via -ldflags "-X ...rest.Version=x.y.z"
+var Version = "3.2.6"
+
 func (s *Service) GetVersion(ctx context.Context) (string, string, error) {
-	//TODO: load from realease properties file, or anything else outside code
-	const CURRENT_RPC_VERSION = "3.2.6"
 
 	result := make(chan string, 1)
 
@@ -289,8 +290,8 @@ func (s *Service) GetVersion(ctx context.Context) (string, string, error) {
 
 	select {
 	case <-ctx.Done():
-		return CURRENT_RPC_VERSION, "", errors.New("requesting yt-dlp version took too long")
+		return Version, "", errors.New("requesting yt-dlp version took too long")
 	case res := <-result:
-		return CURRENT_RPC_VERSION, res, nil
+		return Version, res, nil
 	}
 }

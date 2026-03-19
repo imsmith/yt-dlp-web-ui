@@ -12,8 +12,6 @@ import {
   TextField,
   Typography
 } from '@mui/material'
-import { matchW } from 'fp-ts/lib/TaskEither'
-import { pipe } from 'fp-ts/lib/function'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { serverURL } from '../atoms/settings'
@@ -55,31 +53,24 @@ export default function Login() {
   }
 
   const login = async () => {
-    const task = ffetch<string>(`${url}/auth/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        username,
-        password,
-      }),
-    })
-
-    pipe(
-      task,
-      matchW(
-        (error) => {
-          setFormHasError(true)
-          pushMessage(error, 'error')
+    try {
+      const token = await ffetch<string>(`${url}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
         },
-        (token) => {
-          console.log(token)
-          localStorage.setItem('token', token)
-          navigateAndReload()
-        }
-      )
-    )()
+        body: JSON.stringify({
+          username,
+          password,
+        }),
+      })
+      console.log(token)
+      localStorage.setItem('token', token)
+      navigateAndReload()
+    } catch (e) {
+      setFormHasError(true)
+      pushMessage(String(e), 'error')
+    }
   }
 
   const loginWithOpenId = () => window.open(`${url}/auth/openid/login`)

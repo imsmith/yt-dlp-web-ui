@@ -1,21 +1,17 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Swagger yt-dlp-webui - OpenAPI 3.1",
-    "description": "yt-dlp-webui api based on the OpenAPI 3.1 specification.  You can find out more about\nSwagger at [https://swagger.io](https://swagger.io). \n\nSome useful links:\n- [yt-dlp-webui repository](https://github.com/marcopiovanello/yt-dlp-web-ui)",
-    "termsOfService": "http://swagger.io/terms/",
+    "title": "yt-dlp Web UI API",
+    "description": "REST API for yt-dlp Web UI. Provides endpoints for managing downloads, livestream recordings, cookies, templates, and system operations.",
     "contact": {
-      "email": "apiteam@swagger.io"
+      "name": "yt-dlp Web UI",
+      "url": "https://github.com/marcopiovanello/yt-dlp-web-ui"
     },
     "license": {
-      "name": "Apache 2.0",
-      "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+      "name": "GPL-3.0",
+      "url": "https://www.gnu.org/licenses/gpl-3.0.html"
     },
-    "version": "1.0.11"
-  },
-  "externalDocs": {
-    "description": "Find out more about Swagger",
-    "url": "http://swagger.io"
+    "version": "3.2.6"
   },
   "servers": [
     {
@@ -24,97 +20,1034 @@
   ],
   "tags": [
     {
-      "name": "download",
-      "description": "Everything about your Pets",
-      "externalDocs": {
-        "description": "Find out more",
-        "url": "https://github.com/marcopiovanello/yt-dlp-web-ui"
-      }
+      "name": "Downloads",
+      "description": "Start, monitor, and manage downloads"
+    },
+    {
+      "name": "Livestreams",
+      "description": "Record and manage livestream captures"
+    },
+    {
+      "name": "System",
+      "description": "Disk space, directory tree, binary updates, version info, and SSE events"
+    },
+    {
+      "name": "Cookies",
+      "description": "Manage Netscape cookie file used by yt-dlp"
+    },
+    {
+      "name": "Templates",
+      "description": "Custom yt-dlp argument templates"
     }
   ],
   "paths": {
     "/exec": {
       "post": {
-        "tags": [
-          "download"
-        ],
-        "summary": "Add a new download in the pending state ready to be processed",
-        "description": "Add a new download in the pending state ready to be processed",
-        "operationId": "addDownload",
+        "tags": ["Downloads"],
+        "summary": "Start a download",
+        "description": "Enqueues a new download. Returns the process UUID.",
+        "operationId": "exec",
         "requestBody": {
-          "description": "Create a new download",
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DownloadRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "Process UUID",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "string",
-                  "description": "Process uuid"
+                  "examples": ["a1b2c3d4-e5f6-7890-abcd-ef1234567890"]
                 }
               }
             }
           },
-          "400": {
-            "description": "Invalid input"
-          },
-          "422": {
-            "description": "Validation exception"
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
-        "security": [
-          {
-            "api_key": [
-              "write:download",
-              "read:download"
-            ]
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/execPlaylist": {
+      "post": {
+        "tags": ["Downloads"],
+        "summary": "Start a playlist download",
+        "description": "Each playlist entry is enqueued as a separate download.",
+        "operationId": "execPlaylist",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DownloadRequest"
+              }
+            }
           }
-        ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
       }
     },
     "/running": {
       "get": {
-        "tags": [
-          "download"
-        ],
-        "summary": "Returns all running and pending process",
-        "description": "Returns all running and pending process",
+        "tags": ["Downloads"],
+        "summary": "Get all running and pending downloads",
         "operationId": "running",
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "Array of active process states",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProcessResponse"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProcessResponse"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/pending": {
+      "get": {
+        "tags": ["Downloads"],
+        "summary": "Get pending download IDs",
+        "description": "Returns an array of process UUID strings currently in the queue.",
+        "operationId": "pending",
+        "responses": {
+          "200": {
+            "description": "Array of pending process UUIDs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/progress/{id}": {
+      "get": {
+        "tags": ["Downloads"],
+        "summary": "Get download progress",
+        "operationId": "progress",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Process UUID",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current download progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadProgress"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Process not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/kill/{id}": {
+      "post": {
+        "tags": ["Downloads"],
+        "summary": "Kill a running download",
+        "operationId": "kill",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Process UUID",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Process not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/killAll": {
+      "post": {
+        "tags": ["Downloads"],
+        "summary": "Kill all running downloads",
+        "operationId": "killAll",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/clear/{id}": {
+      "post": {
+        "tags": ["Downloads"],
+        "summary": "Clear a completed or errored download",
+        "description": "Removes a completed/errored download from the in-memory list.",
+        "operationId": "clear",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Process UUID",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/clearCompleted": {
+      "post": {
+        "tags": ["Downloads"],
+        "summary": "Clear all completed downloads",
+        "operationId": "clearCompleted",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/formats": {
+      "post": {
+        "tags": ["Downloads"],
+        "summary": "Get available formats for a URL",
+        "description": "Queries yt-dlp for available formats. If the URL is a playlist, returns nested metadata in the entries array.",
+        "operationId": "formats",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "URL to query formats for"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Format metadata from yt-dlp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DLMetadata"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
-          "422": {
-            "description": "Validation exception"
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
-        "security": [
-          {
-            "api_key": [
-              "write:download",
-              "read:download"
-            ]
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/execLivestream": {
+      "post": {
+        "tags": ["Livestreams"],
+        "summary": "Start a livestream recording",
+        "operationId": "execLivestream",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DownloadRequest"
+              }
+            }
           }
-        ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/livestream/progress": {
+      "get": {
+        "tags": ["Livestreams"],
+        "summary": "Get livestream recording progress",
+        "description": "Returns a map keyed by URL with status, wait time, and scheduled live date.",
+        "operationId": "livestreamProgress",
+        "responses": {
+          "200": {
+            "description": "Map of URL to livestream progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "integer",
+                        "description": "Livestream state"
+                      },
+                      "waitTime": {
+                        "type": "integer",
+                        "description": "Wait duration in nanoseconds"
+                      },
+                      "liveDate": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Scheduled stream date"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/livestream/kill": {
+      "post": {
+        "tags": ["Livestreams"],
+        "summary": "Kill a livestream recording",
+        "operationId": "killLivestream",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Livestream URL to kill"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/livestream/killAll": {
+      "post": {
+        "tags": ["Livestreams"],
+        "summary": "Kill all livestream recordings",
+        "operationId": "killAllLivestreams",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/freeSpace": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Get free disk space",
+        "description": "Returns free disk space in bytes.",
+        "operationId": "freeSpace",
+        "responses": {
+          "200": {
+            "description": "Free space in bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/directoryTree": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Get directory tree",
+        "description": "Returns subdirectories under the configured download path.",
+        "operationId": "directoryTree",
+        "responses": {
+          "200": {
+            "description": "Array of directory paths",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/updateBinary": {
+      "post": {
+        "tags": ["System"],
+        "summary": "Update yt-dlp binary",
+        "description": "Triggers an update of the yt-dlp executable.",
+        "operationId": "updateBinary",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/version": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Get version information",
+        "operationId": "version",
+        "responses": {
+          "200": {
+            "description": "Version info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rpcVersion": {
+                      "type": "string",
+                      "examples": ["3.2.6"]
+                    },
+                    "ytdlpVersion": {
+                      "type": "string",
+                      "examples": ["2025.01.15"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/events": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Server-Sent Events stream",
+        "description": "Opens an SSE connection that pushes real-time download state updates. Each event has type 'downloads' and a JSON array of ProcessResponse objects as data.",
+        "operationId": "events",
+        "responses": {
+          "200": {
+            "description": "SSE event stream",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "SSE stream with 'downloads' events containing JSON-encoded arrays of ProcessResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/cookies": {
+      "get": {
+        "tags": ["Cookies"],
+        "summary": "Get cookies",
+        "description": "Returns the contents of the cookies.txt file.",
+        "operationId": "getCookies",
+        "responses": {
+          "200": {
+            "description": "Cookies content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cookies": {
+                      "type": "string",
+                      "description": "Netscape cookie file content"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      },
+      "post": {
+        "tags": ["Cookies"],
+        "summary": "Set cookies",
+        "description": "Writes Netscape-format cookies to the cookies.txt file.",
+        "operationId": "setCookies",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["cookies"],
+                "properties": {
+                  "cookies": {
+                    "type": "string",
+                    "description": "Netscape cookie file content"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      },
+      "delete": {
+        "tags": ["Cookies"],
+        "summary": "Delete cookies",
+        "description": "Clears the cookies file.",
+        "operationId": "deleteCookies",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/template": {
+      "post": {
+        "tags": ["Templates"],
+        "summary": "Create a template",
+        "operationId": "addTemplate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "content"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Template name"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "yt-dlp arguments"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid template (name or content empty)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      },
+      "patch": {
+        "tags": ["Templates"],
+        "summary": "Update a template",
+        "operationId": "updateTemplate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomTemplate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated template",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomTemplate"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/template/all": {
+      "get": {
+        "tags": ["Templates"],
+        "summary": "List all templates",
+        "operationId": "getTemplates",
+        "responses": {
+          "200": {
+            "description": "Array of templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CustomTemplate"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/template/{id}": {
+      "delete": {
+        "tags": ["Templates"],
+        "summary": "Delete a template",
+        "operationId": "deleteTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Template UUID",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["ok"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
       }
     }
   },
@@ -122,43 +1055,30 @@
     "schemas": {
       "DownloadRequest": {
         "type": "object",
+        "required": ["url"],
         "properties": {
           "url": {
             "type": "string",
-            "examples": [
-              "https://..."
-            ]
+            "description": "URL to download",
+            "examples": ["https://www.youtube.com/watch?v=dQw4w9WgXcQ"]
           },
-          "params": {
-            "type": "array",
-            "format": "string",
-            "examples": [
-              "-N",
-              "4",
-              "-R",
-              "infinite"
-            ]
-          }
-        }
-      },
-      "DownloadResponse": {
-        "type": "object",
-        "properties": {
-          "url": {
+          "path": {
             "type": "string",
-            "examples": [
-              "https://..."
-            ]
+            "description": "Subdirectory under the configured download path",
+            "examples": ["/downloads/music"]
+          },
+          "rename": {
+            "type": "string",
+            "description": "Override the output filename",
+            "examples": ["my-video.mp4"]
           },
           "params": {
             "type": "array",
-            "format": "string",
-            "examples": [
-              "-N",
-              "4",
-              "-R",
-              "infinite"
-            ]
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra yt-dlp arguments",
+            "examples": [["-f", "bestvideo+bestaudio"]]
           }
         }
       },
@@ -167,30 +1087,25 @@
         "properties": {
           "process_status": {
             "type": "integer",
-            "examples": [
-              0,
-              1,
-              2,
-              3
-            ]
+            "description": "0 = pending, 1 = downloading, 2 = completed, 3 = errored",
+            "enum": [0, 1, 2, 3]
           },
           "percentage": {
             "type": "string",
-            "examples": [
-              "50%"
-            ]
+            "description": "Download progress percentage",
+            "examples": ["45.2%"]
           },
           "speed": {
-            "type": "integer",
-            "examples": [
-              7289347
-            ]
+            "type": "number",
+            "format": "double",
+            "description": "Download speed in bytes per second",
+            "examples": [5242880.0]
           },
           "eta": {
-            "type": "integer",
-            "examples": [
-              3600
-            ]
+            "type": "number",
+            "format": "double",
+            "description": "Estimated time remaining in seconds",
+            "examples": [120.0]
           }
         }
       },
@@ -204,48 +1119,60 @@
             "type": "string"
           },
           "thumbnail": {
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "resolution": {
-            "type": "string"
+            "type": "string",
+            "examples": ["1920x1080"]
           },
-          "size": {
-            "type": "integer"
+          "filesize_approx": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Approximate file size in bytes"
           },
           "vcodec": {
-            "type": "string"
+            "type": "string",
+            "examples": ["avc1"]
           },
           "acodec": {
-            "type": "string"
+            "type": "string",
+            "examples": ["mp4a"]
           },
-          "extension": {
-            "type": "string"
+          "ext": {
+            "type": "string",
+            "examples": ["mp4"]
           },
           "original_url": {
             "type": "string"
           },
+          "filename": {
+            "type": "string"
+          },
           "created_at": {
-            "type": "object"
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
       "DownloadOutput": {
         "type": "object",
         "properties": {
-          "path": {
-            "type": "string"
-          },
-          "filename": {
-            "type": "string"
-          },
-          "saveFilePath": {
-            "type": "string"
+          "savedFilePath": {
+            "type": "string",
+            "description": "Absolute path where the file was saved",
+            "examples": ["/downloads/video.mp4"]
           }
         }
       },
       "ProcessResponse": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Process UUID"
+          },
           "progress": {
             "$ref": "#/components/schemas/DownloadProgress"
           },
@@ -257,16 +1184,132 @@
           },
           "params": {
             "type": "array",
-            "format": "string"
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DLMetadata": {
+        "type": "object",
+        "description": "Format metadata returned by yt-dlp. For playlists, _type is 'playlist' and entries contains nested metadata.",
+        "properties": {
+          "_type": {
+            "type": "string",
+            "description": "'video' or 'playlist'",
+            "examples": ["video"]
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "format_id": {
+                  "type": "string"
+                },
+                "format_note": {
+                  "type": "string"
+                },
+                "fps": {
+                  "type": "number",
+                  "format": "double"
+                },
+                "resolution": {
+                  "type": "string"
+                },
+                "vcodec": {
+                  "type": "string"
+                },
+                "acodec": {
+                  "type": "string"
+                },
+                "filesize_approx": {
+                  "type": "number",
+                  "format": "double"
+                },
+                "language": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "best": {
+            "type": "object",
+            "properties": {
+              "format_id": {
+                "type": "string"
+              },
+              "format_note": {
+                "type": "string"
+              },
+              "fps": {
+                "type": "number",
+                "format": "double"
+              },
+              "resolution": {
+                "type": "string"
+              },
+              "vcodec": {
+                "type": "string"
+              },
+              "acodec": {
+                "type": "string"
+              },
+              "filesize_approx": {
+                "type": "number",
+                "format": "double"
+              },
+              "language": {
+                "type": "string"
+              }
+            }
+          },
+          "thumbnail": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DLMetadata"
+            },
+            "description": "Nested metadata for playlist entries"
+          }
+        }
+      },
+      "CustomTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Template UUID (generated server-side)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Template name",
+            "examples": ["Audio Only"]
+          },
+          "content": {
+            "type": "string",
+            "description": "yt-dlp arguments string",
+            "examples": ["-x --audio-format mp3"]
           }
         }
       }
     },
     "securitySchemes": {
-      "api_key": {
+      "ApiKeyAuth": {
         "type": "apiKey",
-        "name": "api_key",
-        "in": "header"
+        "name": "X-Authentication",
+        "in": "header",
+        "description": "JWT token for authentication. Can alternatively be passed as a 'token' query parameter."
       }
     }
   }

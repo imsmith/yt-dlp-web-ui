@@ -16,8 +16,6 @@ import {
   Typography
 } from '@mui/material'
 import { TransitionProps } from '@mui/material/transitions'
-import { matchW } from 'fp-ts/lib/Either'
-import { pipe } from 'fp-ts/lib/function'
 import { useAtomValue } from 'jotai'
 import { forwardRef, useEffect, useState, useTransition } from 'react'
 import { serverURL } from '../atoms/settings'
@@ -60,80 +58,55 @@ const TemplatesEditor: React.FC<Props> = ({ open, onClose }) => {
   }, [open])
 
   const fetchTemplates = async () => {
-    const task = ffetch<CustomTemplate[]>(`${serverAddr}/api/v1/template/all`)
-    const either = await task()
-
-    pipe(
-      either,
-      matchW(
-        (l) => pushMessage(l),
-        (r) => setTemplates(r)
-      )
-    )
+    try {
+      const r = await ffetch<CustomTemplate[]>(`${serverAddr}/api/v1/template/all`)
+      setTemplates(r)
+    } catch (e) {
+      pushMessage(String(e))
+    }
   }
 
   const addTemplate = async () => {
-    const task = ffetch<unknown>(`${serverAddr}/api/v1/template`, {
-      method: 'POST',
-      body: JSON.stringify({
-        name: templateName,
-        content: templateContent,
+    try {
+      await ffetch<unknown>(`${serverAddr}/api/v1/template`, {
+        method: 'POST',
+        body: JSON.stringify({
+          name: templateName,
+          content: templateContent,
+        })
       })
-    })
-
-    const either = await task()
-
-    pipe(
-      either,
-      matchW(
-        (l) => pushMessage(l, 'warning'),
-        () => {
-          pushMessage('Added template')
-          fetchTemplates()
-          setTemplateName('')
-          setTemplateContent('')
-        }
-      )
-    )
+      pushMessage('Added template')
+      fetchTemplates()
+      setTemplateName('')
+      setTemplateContent('')
+    } catch (e) {
+      pushMessage(String(e), 'warning')
+    }
   }
 
   const updateTemplate = async (template: CustomTemplate) => {
-    const task = ffetch<CustomTemplate>(`${serverAddr}/api/v1/template`, {
-      method: 'PATCH',
-      body: JSON.stringify(template)
-    })
-
-    const either = await task()
-
-    pipe(
-      either,
-      matchW(
-        (l) => pushMessage(l, 'warning'),
-        (r) => {
-          pushMessage(`Updated template ${r.name}`)
-          fetchTemplates()
-        }
-      )
-    )
+    try {
+      const r = await ffetch<CustomTemplate>(`${serverAddr}/api/v1/template`, {
+        method: 'PATCH',
+        body: JSON.stringify(template)
+      })
+      pushMessage(`Updated template ${r.name}`)
+      fetchTemplates()
+    } catch (e) {
+      pushMessage(String(e), 'warning')
+    }
   }
 
   const deleteTemplate = async (id: string) => {
-    const task = ffetch<unknown>(`${serverAddr}/api/v1/template/${id}`, {
-      method: 'DELETE',
-    })
-
-    const either = await task()
-
-    pipe(
-      either,
-      matchW(
-        (l) => pushMessage(l, 'warning'),
-        () => {
-          pushMessage('Deleted template')
-          fetchTemplates()
-        }
-      )
-    )
+    try {
+      await ffetch<unknown>(`${serverAddr}/api/v1/template/${id}`, {
+        method: 'DELETE',
+      })
+      pushMessage('Deleted template')
+      fetchTemplates()
+    } catch (e) {
+      pushMessage(String(e), 'warning')
+    }
   }
 
   return (

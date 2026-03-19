@@ -8,8 +8,6 @@ import {
   Table, TableBody, TableCell, TableContainer,
   TableHead, TablePagination, TableRow
 } from '@mui/material'
-import { matchW } from 'fp-ts/lib/Either'
-import { pipe } from 'fp-ts/lib/function'
 import { useAtomValue } from 'jotai'
 import { useState, useTransition } from 'react'
 import { serverURL } from '../atoms/settings'
@@ -45,18 +43,14 @@ const SubscriptionsView: React.FC = () => {
   const [isPending, startTransition] = useTransition()
 
   const deleteSubscription = async (id: string) => {
-    const task = ffetch<void>(`${baseURL}/subscriptions/${id}`, {
-      method: 'DELETE',
-    })
-    const either = await task()
-
-    pipe(
-      either,
-      matchW(
-        (l) => pushMessage(l, 'error'),
-        () => refecth()
-      )
-    )
+    try {
+      await ffetch<void>(`${baseURL}/subscriptions/${id}`, {
+        method: 'DELETE',
+      })
+      refecth()
+    } catch (e) {
+      pushMessage(String(e), 'error')
+    }
   }
 
   return (

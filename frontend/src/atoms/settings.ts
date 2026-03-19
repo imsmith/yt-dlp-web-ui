@@ -1,5 +1,3 @@
-import { pipe } from 'fp-ts/lib/function'
-import { matchW } from 'fp-ts/lib/TaskEither'
 import { ffetch } from '../lib/httpClient'
 import { prefersDarkMode } from '../utils'
 import { atomWithStorage } from 'jotai/utils'
@@ -146,13 +144,14 @@ export const apiEndpoint = atom((get) => {
   return `${proto}//${sap.endsWith('/') ? sap.slice(0, -1) : sap}/api/v1`
 })
 
-export const serverSideCookiesState = atom<Promise<string>>(async (get) => await pipe(
-  ffetch<Readonly<{ cookies: string }>>(`${get(serverURL)}/api/v1/cookies`),
-  matchW(
-    () => '',
-    (r) => r.cookies
-  )
-)())
+export const serverSideCookiesState = atom<Promise<string>>(async (get) => {
+  try {
+    const r = await ffetch<Readonly<{ cookies: string }>>(`${get(serverURL)}/api/v1/cookies`)
+    return r.cookies
+  } catch {
+    return ''
+  }
+})
 
 const themeSelector = atom<ThemeNarrowed>((get) => {
   const theme = get(themeState)

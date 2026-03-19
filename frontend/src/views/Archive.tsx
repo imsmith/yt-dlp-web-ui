@@ -1,6 +1,4 @@
 import { Container, FormControl, Grid2, InputLabel, MenuItem, Pagination, Select } from '@mui/material'
-import { pipe } from 'fp-ts/lib/function'
-import { matchW } from 'fp-ts/lib/TaskEither'
 import { useAtomValue } from 'jotai'
 import { useEffect, useState, useTransition } from 'react'
 import { serverURL } from '../atoms/settings'
@@ -24,36 +22,33 @@ const Archive: React.FC = () => {
   const serverAddr = useAtomValue(serverURL)
   const { pushMessage } = useToast()
 
-  const fetchArchived = (startCursor = 0) => pipe(
-    ffetch<PaginatedResponse<ArchiveEntry[]>>(`${serverAddr}/archive?id=${startCursor}&limit=${pageSize}`),
-    matchW(
-      (l) => pushMessage(l, 'error'),
-      (r) => {
-        setArchiveEntries(r.data)
-        setCursor({ ...cursor, first: r.first, next: r.next })
-      }
-    )
-  )()
+  const fetchArchived = async (startCursor = 0) => {
+    try {
+      const r = await ffetch<PaginatedResponse<ArchiveEntry[]>>(`${serverAddr}/archive?id=${startCursor}&limit=${pageSize}`)
+      setArchiveEntries(r.data)
+      setCursor({ ...cursor, first: r.first, next: r.next })
+    } catch (e) {
+      pushMessage(String(e), 'error')
+    }
+  }
 
-  const softDelete = (id: string) => pipe(
-    ffetch<ArchiveEntry[]>(`${serverAddr}/archive/soft/${id}`, {
-      method: 'DELETE'
-    }),
-    matchW(
-      (l) => pushMessage(l, 'error'),
-      (_) => startTransition(async () => await fetchArchived())
-    )
-  )()
+  const softDelete = async (id: string) => {
+    try {
+      await ffetch<ArchiveEntry[]>(`${serverAddr}/archive/soft/${id}`, { method: 'DELETE' })
+      startTransition(async () => await fetchArchived())
+    } catch (e) {
+      pushMessage(String(e), 'error')
+    }
+  }
 
-  const hardDelete = (id: string) => pipe(
-    ffetch<ArchiveEntry[]>(`${serverAddr}/archive/hard/${id}`, {
-      method: 'DELETE'
-    }),
-    matchW(
-      (l) => pushMessage(l, 'error'),
-      (_) => startTransition(async () => await fetchArchived())
-    )
-  )()
+  const hardDelete = async (id: string) => {
+    try {
+      await ffetch<ArchiveEntry[]>(`${serverAddr}/archive/hard/${id}`, { method: 'DELETE' })
+      startTransition(async () => await fetchArchived())
+    } catch (e) {
+      pushMessage(String(e), 'error')
+    }
+  }
 
   const setPage = (page: number) => setCurrentCursor(pageSize * (page - 1))
 

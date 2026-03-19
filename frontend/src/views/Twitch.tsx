@@ -3,8 +3,6 @@ import {
   Container,
   Paper
 } from '@mui/material'
-import { matchW } from 'fp-ts/lib/Either'
-import { pipe } from 'fp-ts/lib/function'
 import { useAtomValue } from 'jotai'
 import { useState, useTransition } from 'react'
 import { serverURL } from '../atoms/settings'
@@ -28,18 +26,14 @@ const TwitchView: React.FC = () => {
   const [isPending, startTransition] = useTransition()
 
   const deleteUser = async (user: string) => {
-    const task = ffetch<void>(`${baseURL}/twitch/user/${user}`, {
-      method: 'DELETE',
-    })
-    const either = await task()
-
-    pipe(
-      either,
-      matchW(
-        (l) => pushMessage(l, 'error'),
-        () => refetch()
-      )
-    )
+    try {
+      await ffetch<void>(`${baseURL}/twitch/user/${user}`, {
+        method: 'DELETE',
+      })
+      refetch()
+    } catch (e) {
+      pushMessage(String(e), 'error')
+    }
   }
 
   return (

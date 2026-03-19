@@ -15,8 +15,6 @@ import {
   Typography
 } from '@mui/material'
 import { TransitionProps } from '@mui/material/transitions'
-import { matchW } from 'fp-ts/lib/Either'
-import { pipe } from 'fp-ts/lib/function'
 import { useAtomValue } from 'jotai'
 import { forwardRef, startTransition, useState } from 'react'
 import { customArgsState } from '../../atoms/downloadTemplate'
@@ -53,19 +51,15 @@ const SubscriptionsEditDialog: React.FC<Props> = ({ subscription, onClose }) => 
   const baseURL = useAtomValue(serverURL)
 
   const editSubscription = async (sub: Subscription) => {
-    const task = ffetch<void>(`${baseURL}/subscriptions`, {
-      method: 'PATCH',
-      body: JSON.stringify(sub)
-    })
-    const either = await task()
-
-    pipe(
-      either,
-      matchW(
-        (l) => pushMessage(l, 'error'),
-        (_) => onClose()
-      )
-    )
+    try {
+      await ffetch<void>(`${baseURL}/subscriptions`, {
+        method: 'PATCH',
+        body: JSON.stringify(sub)
+      })
+      onClose()
+    } catch (e) {
+      pushMessage(String(e), 'error')
+    }
   }
 
   return (

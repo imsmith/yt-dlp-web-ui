@@ -1,5 +1,3 @@
-import { pipe } from 'fp-ts/lib/function'
-import { matchW } from 'fp-ts/lib/TaskEither'
 import { useAtomValue } from 'jotai'
 import { useEffect, useState } from 'react'
 import { serverURL } from '../atoms/settings'
@@ -14,16 +12,16 @@ const useFetch = <R>(resource: string) => {
   const [data, setData] = useState<R>()
   const [error, setError] = useState<string>()
 
-  const fetcher = () => pipe(
-    ffetch<R>(`${base}${resource}`),
-    matchW(
-      (l) => {
-        setError(l)
-        pushMessage(l, 'error')
-      },
-      (r) => setData(r)
-    )
-  )()
+  const fetcher = async () => {
+    try {
+      const result = await ffetch<R>(`${base}${resource}`)
+      setData(result)
+    } catch (e) {
+      const msg = String(e)
+      setError(msg)
+      pushMessage(msg, 'error')
+    }
+  }
 
   useEffect(() => {
     fetcher()

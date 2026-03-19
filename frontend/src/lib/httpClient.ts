@@ -1,8 +1,3 @@
-import { tryCatch } from 'fp-ts/TaskEither'
-import * as J from 'fp-ts/Json'
-import * as E from 'fp-ts/Either'
-import { pipe } from 'fp-ts/lib/function'
-
 async function fetcher(url: string, opt?: RequestInit, controller?: AbortController): Promise<string> {
   const jwt = localStorage.getItem('token')
 
@@ -25,19 +20,14 @@ async function fetcher(url: string, opt?: RequestInit, controller?: AbortControl
     throw await res.text()
   }
 
-
-
   return res.text()
 }
 
-export const ffetch = <T>(url: string, opt?: RequestInit, controller?: AbortController) => tryCatch(
-  async () => pipe(
-    await fetcher(url, opt, controller),
-    J.parse,
-    E.match(
-      (l) => l as T,
-      (r) => r as T
-    )
-  ),
-  (e) => `error while fetching: ${e}`
-)
+export async function ffetch<T>(url: string, opt?: RequestInit, controller?: AbortController): Promise<T> {
+  const text = await fetcher(url, opt, controller)
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    return text as T
+  }
+}

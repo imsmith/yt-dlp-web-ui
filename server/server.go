@@ -119,6 +119,7 @@ func RunBlocking(rc *RunConfig) {
 		panic(err)
 	}
 	mq.SetupConsumers()
+	mdb.SetDB(db)
 	go mdb.Restore(mq)
 	go mdb.EventListener()
 

@@ -1,5 +1,3 @@
-import { getOrElse } from 'fp-ts/lib/Either'
-import { pipe } from 'fp-ts/lib/function'
 import { atom } from 'jotai'
 import { atomWithStorage } from 'jotai/utils'
 import { ffetch } from '../lib/httpClient'
@@ -23,12 +21,9 @@ export const filenameTemplateState = atomWithStorage(
 )
 
 export const savedTemplatesState = atom<Promise<CustomTemplate[]>>(async (get) => {
-  const task = ffetch<CustomTemplate[]>(`${get(serverURL)}/api/v1/template/all`)
-  const either = await task()
-
-  return pipe(
-    either,
-    getOrElse(() => new Array<CustomTemplate>())
-  )
-}
-)
+  try {
+    return await ffetch<CustomTemplate[]>(`${get(serverURL)}/api/v1/template/all`)
+  } catch {
+    return []
+  }
+})

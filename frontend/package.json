@@ -17,7 +17,6 @@
     "@fontsource/roboto-mono": "^5.0.18",
     "@mui/icons-material": "^6.2.0",
     "@mui/material": "^6.2.0",
-    "fp-ts": "^2.16.5",
     "jotai": "^2.10.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

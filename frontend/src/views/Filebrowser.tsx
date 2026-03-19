@@ -29,8 +29,6 @@ import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile'
 import VideoFileIcon from '@mui/icons-material/VideoFile'
 
 import DownloadIcon from '@mui/icons-material/Download'
-import { matchW } from 'fp-ts/lib/TaskEither'
-import { pipe } from 'fp-ts/lib/function'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BehaviorSubject, Subject, combineLatestWith, map, share } from 'rxjs'
@@ -61,26 +59,25 @@ export default function Downloaded() {
 
   const [isPending, startTransition] = useTransition()
 
-  const fetcher = () => pipe(
-    ffetch<DirectoryEntry[]>(
-      `${serverAddr}/filebrowser/downloaded`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          subdir: '',
-        })
-      }
-    ),
-    matchW(
-      (e) => {
-        pushMessage(e, 'error')
-        navigate('/login')
-      },
-      (d) => files$.next(d ?? []),
-    )
-  )()
+  const fetcher = async () => {
+    try {
+      const d = await ffetch<DirectoryEntry[]>(
+        `${serverAddr}/filebrowser/downloaded`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            subdir: '',
+          })
+        }
+      )
+      files$.next(d ?? [])
+    } catch (e) {
+      pushMessage(String(e), 'error')
+      navigate('/login')
+    }
+  }
 
-  const fetcherSubfolder = (sub: string) => {
+  const fetcherSubfolder = async (sub: string) => {
     const folders = sub.startsWith('/')
       ? sub.substring(1).split('/')
       : sub.split('/')
@@ -94,31 +91,28 @@ export default function Downloaded() {
       ? ['.', ..._upperLevel].join('/')
       : _upperLevel.join('/')
 
-    const task = ffetch<DirectoryEntry[]>(`${serverAddr}/filebrowser/downloaded`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ subdir: relpath })
-    })
-
-    pipe(
-      task,
-      matchW(
-        (l) => pushMessage(l, 'error'),
-        (r) => files$.next(sub
-          ? [{
-            isDirectory: true,
-            isVideo: false,
-            modTime: '',
-            name: '..',
-            path: upperLevel,
-            size: 0,
-          }, ...r.filter(f => f.name !== '')]
-          : r.filter(f => f.name !== '')
-        )
+    try {
+      const r = await ffetch<DirectoryEntry[]>(`${serverAddr}/filebrowser/downloaded`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ subdir: relpath })
+      })
+      files$.next(sub
+        ? [{
+          isDirectory: true,
+          isVideo: false,
+          modTime: '',
+          name: '..',
+          path: upperLevel,
+          size: 0,
+        }, ...r.filter(f => f.name !== '')]
+        : r.filter(f => f.name !== '')
       )
-    )()
+    } catch (e) {
+      pushMessage(String(e), 'error')
+    }
   }
 
   const selectable$ = useMemo(() => files$.pipe(
@@ -138,18 +132,19 @@ export default function Downloaded() {
       : selected$.next([...selected$.value, name])
   }
 
-  const deleteFile = (entry: DirectoryEntry) => pipe(
-    ffetch(`${serverAddr}/filebrowser/delete`, {
-      method: 'POST',
-      body: JSON.stringify({
-        path: entry.path,
+  const deleteFile = async (entry: DirectoryEntry) => {
+    try {
+      await ffetch(`${serverAddr}/filebrowser/delete`, {
+        method: 'POST',
+        body: JSON.stringify({
+          path: entry.path,
+        })
       })
-    }),
-    matchW(
-      (l) => pushMessage(l, 'error'),
-      (_) => fetcher()
-    )
-  )()
+      await fetcher()
+    } catch (e) {
+      pushMessage(String(e), 'error')
+    }
+  }
 
   const deleteSelected = () => {
     Promise.all(selectable
