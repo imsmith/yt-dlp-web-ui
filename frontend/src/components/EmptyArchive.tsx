@@ -37,8 +37,7 @@ export default function EmptyArchive() {
         </SvgIcon>
       </Title>
       <Title fontWeight={'500'} fontSize={36} color={'gray'}>
-        {/* {i18n.t('splashText')} */}
-        Empty Archive
+        {i18n.t('emptyArchive')}
       </Title>
     </FlexContainer>
   )

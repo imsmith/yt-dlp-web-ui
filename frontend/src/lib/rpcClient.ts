@@ -110,6 +110,10 @@ export class RPCClient {
     return this.post(`/kill/${id}`)
   }
 
+  public retry(id: string) {
+    return this.post<string>(`/retry/${id}`)
+  }
+
   public clear(id: string) {
     return this.post(`/clear/${id}`)
   }

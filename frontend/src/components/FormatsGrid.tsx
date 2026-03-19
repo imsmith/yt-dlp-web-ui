@@ -1,4 +1,5 @@
 import { Button, ButtonGroup, Grid, Paper, Typography } from "@mui/material"
+import { useI18n } from '../hooks/useI18n'
 import type { DLMetadata } from '../types'
 
 type Props = {
@@ -24,6 +25,7 @@ export default function FormatsGrid({
   pickedAudioFormat,
   pickedVideoFormat,
 }: Props) {
+  const { i18n } = useI18n()
   return (
     <Grid container spacing={2} mt={2}>
       <Grid item xs={12}>
@@ -47,7 +49,7 @@ export default function FormatsGrid({
             {/* video only */}
             <Grid item xs={12}>
               <Typography variant="body1" component="div">
-                Best quality
+                {i18n.t('bestQualityLabel')}
               </Typography>
             </Grid>
             <Grid item pr={2} py={1}>
@@ -64,7 +66,7 @@ export default function FormatsGrid({
             {downloadFormats.formats.filter(format => format.acodec === 'none' && format.vcodec !== 'none').length &&
               <Grid item xs={12}>
                 <Typography variant="body1" component="div">
-                  Video data {downloadFormats.formats[1].acodec}
+                  {i18n.t('videoDataLabel')} {downloadFormats.formats[1].acodec}
                 </Typography>
               </Grid>
             }
@@ -86,7 +88,7 @@ export default function FormatsGrid({
             {downloadFormats.formats.filter(format => format.acodec === 'none' && format.vcodec !== 'none').length &&
               <Grid item xs={12}>
                 <Typography variant="body1" component="div">
-                  Audio data
+                  {i18n.t('audioDataLabel')}
                 </Typography>
               </Grid>
             }
@@ -111,11 +113,11 @@ export default function FormatsGrid({
                 <Button
                   onClick={() => onSubmit()}
                   disabled={!pickedBestFormat && !(pickedAudioFormat || pickedVideoFormat)}
-                > Download
+                > {i18n.t('formatsDownloadButton')}
                 </Button>
                 <Button
                   onClick={() => onClear()}
-                > Clear
+                > {i18n.t('formatsClearButton')}
                 </Button>
               </ButtonGroup>
             </Grid>

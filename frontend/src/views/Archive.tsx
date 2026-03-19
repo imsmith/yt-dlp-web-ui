@@ -1,5 +1,6 @@
 import { Container, FormControl, Grid2, InputLabel, MenuItem, Pagination, Select } from '@mui/material'
 import { useAtomValue } from 'jotai'
+import { useI18n } from '../hooks/useI18n'
 import { useEffect, useState, useTransition } from 'react'
 import { serverURL } from '../atoms/settings'
 import ArchiveCard from '../components/ArchiveCard'
@@ -21,6 +22,7 @@ const Archive: React.FC = () => {
 
   const serverAddr = useAtomValue(serverURL)
   const { pushMessage } = useToast()
+  const { i18n } = useI18n()
 
   const fetchArchived = async (startCursor = 0) => {
     try {
@@ -88,12 +90,12 @@ const Archive: React.FC = () => {
         onChange={(_, v) => setPage(v)}
       />
       <FormControl variant="standard" sx={{ m: 1, minWidth: 120 }}>
-        <InputLabel id="page-size-select-label">Page size</InputLabel>
+        <InputLabel id="page-size-select-label">{i18n.t('pageSizeLabel')}</InputLabel>
         <Select
           labelId="page-size-select-label"
           value={pageSize}
           onChange={(e) => setPageSize(Number(e.target.value))}
-          label="Page size"
+          label={i18n.t('pageSizeLabel')}
         >
           <MenuItem value={25}>25</MenuItem>
           <MenuItem value={50}>50</MenuItem>

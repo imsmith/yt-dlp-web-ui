@@ -268,6 +268,19 @@ func (h *Handler) DeleteTemplate() http.HandlerFunc {
 	}
 }
 
+func (h *Handler) Retry() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := chi.URLParam(r, "id")
+		newId, err := h.service.Retry(id)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(newId)
+	}
+}
+
 func (h *Handler) Kill() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := chi.URLParam(r, "id")

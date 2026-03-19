@@ -15,6 +15,7 @@ import {
 } from '@mui/material'
 import { useAtomValue } from 'jotai'
 import { useCallback } from 'react'
+import { useI18n } from '../hooks/useI18n'
 import { serverURL } from '../atoms/settings'
 import { RPCResult } from '../types'
 import { base64URLEncode, ellipsis, formatSize, formatSpeedMiB, mapProcessStatus } from '../utils'
@@ -23,26 +24,35 @@ import ClearIcon from '@mui/icons-material/Clear'
 import StopCircleIcon from '@mui/icons-material/StopCircle'
 import OpenInBrowserIcon from '@mui/icons-material/OpenInBrowser'
 import SaveAltIcon from '@mui/icons-material/SaveAlt'
+import ReplayIcon from '@mui/icons-material/Replay'
+import { ProcessStatus } from '../types'
 
 type Props = {
   download: RPCResult
   onStop: () => void
   onCopy: () => void
+  onRetry?: () => void
 }
 
-const DownloadCard: React.FC<Props> = ({ download, onStop, onCopy }) => {
+const DownloadCard: React.FC<Props> = ({ download, onStop, onCopy, onRetry }) => {
   const serverAddr = useAtomValue(serverURL)
+  const { i18n } = useI18n()
 
   const isCompleted = useCallback(
-    () => download.progress.percentage === '-1',
-    [download.progress.percentage]
+    () => download.progress.process_status === ProcessStatus.COMPLETED,
+    [download.progress.process_status]
+  )
+
+  const isErrored = useCallback(
+    () => download.progress.process_status === ProcessStatus.ERRORED,
+    [download.progress.process_status]
   )
 
   const percentageToNumber = useCallback(
-    () => isCompleted()
+    () => isCompleted() || isErrored()
       ? 100
       : Number(download.progress.percentage.replace('%', '')),
-    [download.progress.percentage, isCompleted]
+    [download.progress.percentage, isCompleted, isErrored]
   )
 
   const viewFile = (path: string) => {
@@ -73,7 +83,7 @@ const DownloadCard: React.FC<Props> = ({ download, onStop, onCopy }) => {
           <LinearProgress
             variant="determinate"
             value={percentageToNumber()}
-            color={isCompleted() ? "success" : "primary"}
+            color={isErrored() ? "error" : isCompleted() ? "success" : "primary"}
           /> :
           null
         }
@@ -88,7 +98,7 @@ const DownloadCard: React.FC<Props> = ({ download, onStop, onCopy }) => {
             <Chip
               label={
                 isCompleted()
-                  ? 'Completed'
+                  ? i18n.t('completedStatus')
                   : mapProcessStatus(download.progress.process_status)
               }
               color="primary"
@@ -109,41 +119,44 @@ const DownloadCard: React.FC<Props> = ({ download, onStop, onCopy }) => {
         </CardContent>
       </CardActionArea>
       <CardActions>
-        {isCompleted() ?
-          <Tooltip title="Clear from the view">
-            <IconButton
-              onClick={onStop}
-            >
-              <ClearIcon />
-            </IconButton>
-          </Tooltip>
-          :
-          <Tooltip title="Stop this download">
-            <IconButton
-              onClick={onStop}
-            >
-              <StopCircleIcon />
-            </IconButton>
-          </Tooltip>
-        }
-        {isCompleted() &&
+        {isErrored() ? (
           <>
-            <Tooltip title="Download this file">
-              <IconButton
-                onClick={() => downloadFile(download.output.savedFilePath)}
-              >
+            <Tooltip title={i18n.t('retryThisDownload')}>
+              <IconButton onClick={onRetry}>
+                <ReplayIcon />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={i18n.t('clearFromView')}>
+              <IconButton onClick={onStop}>
+                <ClearIcon />
+              </IconButton>
+            </Tooltip>
+          </>
+        ) : isCompleted() ? (
+          <>
+            <Tooltip title={i18n.t('clearFromView')}>
+              <IconButton onClick={onStop}>
+                <ClearIcon />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={i18n.t('downloadThisFile')}>
+              <IconButton onClick={() => downloadFile(download.output.savedFilePath)}>
                 <SaveAltIcon />
               </IconButton>
             </Tooltip>
-            <Tooltip title="Open in a new tab">
-              <IconButton
-                onClick={() => viewFile(download.output.savedFilePath)}
-              >
+            <Tooltip title={i18n.t('openInNewTab')}>
+              <IconButton onClick={() => viewFile(download.output.savedFilePath)}>
                 <OpenInBrowserIcon />
               </IconButton>
             </Tooltip>
           </>
-        }
+        ) : (
+          <Tooltip title={i18n.t('stopThisDownload')}>
+            <IconButton onClick={onStop}>
+              <StopCircleIcon />
+            </IconButton>
+          </Tooltip>
+        )}
       </CardActions>
     </Card>
   )

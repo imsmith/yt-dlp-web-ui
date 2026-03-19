@@ -22,7 +22,9 @@ import { forwardRef } from 'react'
 import { TableComponents, TableVirtuoso } from 'react-virtuoso'
 import { activeDownloadsState } from '../atoms/downloads'
 import { serverURL } from '../atoms/settings'
+import { useI18n } from '../hooks/useI18n'
 import { useRPC } from '../hooks/useRPC'
+import Translator from '../lib/i18n'
 import { ProcessStatus, RPCResult } from '../types'
 import { base64URLEncode, formatSize, formatSpeedMiB } from "../utils"
 import { useAtomValue } from 'jotai'
@@ -30,43 +32,43 @@ import { useAtomValue } from 'jotai'
 const columns = [
   {
     width: 8,
-    label: 'Status',
+    i18nKey: 'downloadsTableStatus',
     dataKey: 'status',
     numeric: false,
   },
   {
     width: 500,
-    label: 'Title',
+    i18nKey: 'downloadsTableTitle',
     dataKey: 'title',
     numeric: false,
   },
   {
     width: 50,
-    label: 'Speed',
+    i18nKey: 'downloadsTableSpeed',
     dataKey: 'speed',
     numeric: true,
   },
   {
     width: 150,
-    label: 'Progress',
+    i18nKey: 'downloadsTableProgress',
     dataKey: 'progress',
     numeric: true,
   },
   {
     width: 80,
-    label: 'Size',
+    i18nKey: 'downloadsTableSize',
     dataKey: 'size',
     numeric: true,
   },
   {
     width: 100,
-    label: 'Added on',
+    i18nKey: 'downloadsTableAddedOn',
     dataKey: 'addedon',
     numeric: true,
   },
   {
     width: 80,
-    label: 'Actions',
+    i18nKey: 'downloadsTableActions',
     dataKey: 'actions',
     numeric: true,
   },
@@ -102,6 +104,7 @@ const VirtuosoTableComponents: TableComponents<RPCResult> = {
 }
 
 function fixedHeaderContent() {
+  const i18n = Translator.instance
   return (
     <TableRow>
       {columns.map((column) => (
@@ -111,7 +114,7 @@ function fixedHeaderContent() {
           align={column.numeric || false ? 'right' : 'left'}
           style={{ width: column.width }}
         >
-          {column.label}
+          {i18n.t(column.i18nKey)}
         </TableCell>
       ))}
     </TableRow>

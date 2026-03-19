@@ -66,7 +66,7 @@ const LogTerminal: React.FC = () => {
         borderRadius: '0.25rem'
       }}
     >
-      {isConnecting ? <div>{'Connecting...'}</div> : <div>{'Connected!'}</div>}
+      {isConnecting ? <div>{i18n.t('logConnecting')}</div> : <div>{i18n.t('logConnected')}</div>}
 
       {logBuffer.length === 0 && <div>{i18n.t('awaitingLogs')}</div>}
 

@@ -16,6 +16,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { serverURL } from '../atoms/settings'
 import { useToast } from '../hooks/toast'
+import { useI18n } from '../hooks/useI18n'
 import { ffetch } from '../lib/httpClient'
 import { useAtomValue } from 'jotai'
 
@@ -46,6 +47,7 @@ export default function Login() {
   const navigate = useNavigate()
 
   const { pushMessage } = useToast()
+  const { i18n } = useI18n()
 
   const navigateAndReload = () => {
     navigate('/')
@@ -80,38 +82,38 @@ export default function Login() {
       <Paper sx={{ padding: '1.5rem', minWidth: '25%' }}>
         <Stack direction="column" spacing={2}>
           <Title fontWeight={'700'} fontSize={32} color={'primary'}>
-            yt-dlp WebUI
+            {i18n.t('loginTitle')}
           </Title>
           <Title fontWeight={'500'} fontSize={16} color={'gray'}>
-            To configure authentication check the&nbsp;
-            <a href='https://github.com/marcopiovanello/yt-dlp-web-ui/wiki/Authentication-methods'>wiki</a>.
+            {i18n.t('loginConfigInfo')}&nbsp;
+            <a href='https://github.com/marcopiovanello/yt-dlp-web-ui/wiki/Authentication-methods'>{i18n.t('loginWikiLink')}</a>.
           </Title>
           <TextField
-            label="Username"
+            label={i18n.t('usernameLabel')}
             type="text"
             autoComplete="yt-dlp-webui-username"
             error={formHasError}
             onChange={e => setUsername(e.currentTarget.value)}
           />
           <TextField
-            label="Password"
+            label={i18n.t('passwordLabel')}
             type="password"
             autoComplete="yt-dlp-webui-password"
             error={formHasError}
             onChange={e => setPassword(e.currentTarget.value)}
           />
           <Button variant="contained" size="large" onClick={() => login()}>
-            Submit
+            {i18n.t('submitButton')}
           </Button>
 
           <Divider>
             <Typography color={'gray'}>
-              or use your authentication provider
+              {i18n.t('loginAuthProviderDivider')}
             </Typography>
           </Divider>
 
           <Button variant="contained" size="large" onClick={loginWithOpenId}>
-            Login with OpenID
+            {i18n.t('loginWithOpenId')}
           </Button>
         </Stack>
       </Paper>

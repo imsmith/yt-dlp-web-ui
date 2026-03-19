@@ -46,8 +46,8 @@ const CookiesTextField: React.FC = () => {
       await ffetch(`${serverAddr}/api/v1/cookies`, {
         method: 'DELETE',
       })
-      pushMessage('Deleted cookies', 'success')
-      pushMessage('Reload the page to apply the changes', 'info')
+      pushMessage(i18n.t('cookiesDeleted'), 'success')
+      pushMessage(i18n.t('cookiesReloadMessage'), 'info')
     } catch (e) {
       pushMessage(String(e), 'error')
     }
@@ -62,7 +62,7 @@ const CookiesTextField: React.FC = () => {
 
       const result = validateCookie(line)
       if (!result.ok) {
-        pushMessage(`Error in line ${i + 1}: ${result.error}`, 'warning')
+        pushMessage(`${i18n.t('cookiesErrorLine')} ${i + 1}: ${result.error}`, 'warning')
         return
       }
       validLines.push(result.value.join('\t'))
@@ -80,13 +80,13 @@ const CookiesTextField: React.FC = () => {
     async (cookies) => {
       const parsed = validateNetscapeCookies(cookies)
       if (parsed === null) {
-        pushMessage('No valid cookies', 'warning')
+        pushMessage(i18n.t('cookiesNoValid'), 'warning')
         return
       }
       try {
         await submitCookies(parsed.trimEnd())
-        pushMessage(`Saved ${parsed.split('\n').length} Netscape cookies`, 'success')
-        pushMessage('Reload the page to apply the changes', 'info')
+        pushMessage(`${i18n.t('cookiesSaved')} (${parsed.split('\n').length})`, 'success')
+        pushMessage(i18n.t('cookiesReloadMessage'), 'info')
       } catch (e) {
         pushMessage(`${e}`, 'error')
       }
@@ -96,7 +96,7 @@ const CookiesTextField: React.FC = () => {
   return (
     <>
       <TextField
-        label="Netscape Cookies"
+        label={i18n.t('netscapeCookiesLabel')}
         multiline
         maxRows={20}
         minRows={4}

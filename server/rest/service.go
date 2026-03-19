@@ -165,6 +165,31 @@ func (s *Service) DeleteTemplate(ctx context.Context, id string) error {
 	return err
 }
 
+func (s *Service) Retry(id string) (string, error) {
+	proc, err := s.mdb.Get(id)
+	if err != nil {
+		return "", err
+	}
+	if proc == nil {
+		return "", errors.New("process not found")
+	}
+
+	// Remove the old process
+	s.mdb.Delete(id)
+
+	// Create a new process with the same parameters
+	p := &internal.Process{
+		Url:    proc.Url,
+		Params: proc.Params,
+		Output: proc.Output,
+	}
+
+	newId := s.mdb.Set(p)
+	s.mq.Publish(p)
+
+	return newId, nil
+}
+
 func (s *Service) Kill(id string) error {
 	proc, err := s.mdb.Get(id)
 	if err != nil {

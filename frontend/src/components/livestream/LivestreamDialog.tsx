@@ -61,7 +61,7 @@ const LivestreamDialog: React.FC<Props> = ({ open, onClose }) => {
             <CloseIcon />
           </IconButton>
           <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-            Livestream monitor
+            {i18n.t('livestreamMonitorTitle')}
           </Typography>
         </Toolbar>
       </AppBar>
@@ -106,7 +106,7 @@ const LivestreamDialog: React.FC<Props> = ({ open, onClose }) => {
                       onClick={() => {
                         exec(livestreamURL)
                         onClose()
-                        pushMessage(`Monitoring ${livestreamURL}`, 'info')
+                        pushMessage(`${i18n.t('livestreamMonitoring')} ${livestreamURL}`, 'info')
                       }}
                     >
                       {i18n.t('startButton')}

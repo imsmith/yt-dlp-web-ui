@@ -34,6 +34,7 @@ func ApplyRouter(args *ContainerArgs) func(chi.Router) {
 		r.Get("/running", h.Running())
 		r.Get("/pending", h.Pending())
 		r.Get("/progress/{id}", h.Progress())
+		r.Post("/retry/{id}", h.Retry())
 		r.Post("/kill/{id}", h.Kill())
 		r.Post("/killAll", h.KillAll())
 		r.Post("/clear/{id}", h.Clear())

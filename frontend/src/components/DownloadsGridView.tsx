@@ -18,9 +18,18 @@ const DownloadsGridView: React.FC = () => {
 
   const [isPending, startTransition] = useTransition()
 
-  const stop = async (r: RPCResult) => r.progress.process_status === ProcessStatus.COMPLETED
-    ? await client.clear(r.id)
-    : await client.kill(r.id)
+  const stop = async (r: RPCResult) => {
+    if (r.progress.process_status === ProcessStatus.COMPLETED || r.progress.process_status === ProcessStatus.ERRORED) {
+      await client.clear(r.id)
+    } else {
+      await client.kill(r.id)
+    }
+  }
+
+  const retry = async (r: RPCResult) => {
+    await client.retry(r.id)
+    pushMessage(i18n.t('retryRequested') ?? 'Retrying download', 'info')
+  }
 
   return (
     <>
@@ -33,6 +42,9 @@ const DownloadsGridView: React.FC = () => {
                 download={download}
                 onStop={() => startTransition(async () => {
                   await stop(download)
+                })}
+                onRetry={() => startTransition(async () => {
+                  await retry(download)
                 })}
                 onCopy={() => pushMessage(i18n.t('clipboardAction'), 'info')}
               />

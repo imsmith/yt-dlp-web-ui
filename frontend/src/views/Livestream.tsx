@@ -55,15 +55,15 @@ const LiveStreamMonitorView: React.FC = () => {
   const mapStatusToChip = (status: LiveStreamStatus): React.ReactNode => {
     switch (status) {
       case LiveStreamStatus.WAITING:
-        return <Chip label='Waiting/Wait start' color='warning' size='small' />
+        return <Chip label={i18n.t('livestreamStatusWaiting')} color='warning' size='small' />
       case LiveStreamStatus.IN_PROGRESS:
-        return <Chip label='Downloading' color='primary' size='small' />
+        return <Chip label={i18n.t('livestreamStatusDownloading')} color='primary' size='small' />
       case LiveStreamStatus.COMPLETED:
-        return <Chip label='Completed' color='success' size='small' />
+        return <Chip label={i18n.t('livestreamStatusCompleted')} color='success' size='small' />
       case LiveStreamStatus.ERRORED:
-        return <Chip label='Errored' color='error' size='small' />
+        return <Chip label={i18n.t('livestreamStatusErrored')} color='error' size='small' />
       default:
-        return <Chip label='Unknown state' color='secondary' size='small' />
+        return <Chip label={i18n.t('livestreamStatusUnknown')} color='secondary' size='small' />
     }
   }
 
@@ -91,10 +91,10 @@ const LiveStreamMonitorView: React.FC = () => {
                 <TableHead>
                   <TableRow>
                     <TableCell>{i18n.t('livestreamURLInput')}</TableCell>
-                    <TableCell align="right">Status</TableCell>
-                    <TableCell align="right">Time to live</TableCell>
-                    <TableCell align="right">Starts on</TableCell>
-                    <TableCell align="right">Actions</TableCell>
+                    <TableCell align="right">{i18n.t('livestreamTableStatus')}</TableCell>
+                    <TableCell align="right">{i18n.t('livestreamTableTimeToLive')}</TableCell>
+                    <TableCell align="right">{i18n.t('livestreamTableStartsOn')}</TableCell>
+                    <TableCell align="right">{i18n.t('livestreamTableActions')}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -121,7 +121,7 @@ const LiveStreamMonitorView: React.FC = () => {
                       </TableCell>
                       <TableCell align='right'>
                         <Button variant='contained' size='small' onClick={() => stop(k)}>
-                          Stop
+                          {i18n.t('livestreamStopButton')}
                         </Button>
                       </TableCell>
                     </TableRow>

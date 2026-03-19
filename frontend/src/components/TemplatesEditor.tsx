@@ -75,7 +75,7 @@ const TemplatesEditor: React.FC<Props> = ({ open, onClose }) => {
           content: templateContent,
         })
       })
-      pushMessage('Added template')
+      pushMessage(i18n.t('templateAdded'))
       fetchTemplates()
       setTemplateName('')
       setTemplateContent('')
@@ -90,7 +90,7 @@ const TemplatesEditor: React.FC<Props> = ({ open, onClose }) => {
         method: 'PATCH',
         body: JSON.stringify(template)
       })
-      pushMessage(`Updated template ${r.name}`)
+      pushMessage(`${i18n.t('templateUpdated')} ${r.name}`)
       fetchTemplates()
     } catch (e) {
       pushMessage(String(e), 'warning')
@@ -102,7 +102,7 @@ const TemplatesEditor: React.FC<Props> = ({ open, onClose }) => {
       await ffetch<unknown>(`${serverAddr}/api/v1/template/${id}`, {
         method: 'DELETE',
       })
-      pushMessage('Deleted template')
+      pushMessage(i18n.t('templateDeleted'))
       fetchTemplates()
     } catch (e) {
       pushMessage(String(e), 'warning')

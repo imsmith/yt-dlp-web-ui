@@ -2,6 +2,7 @@ import { useSetAtom } from 'jotai'
 import { Suspense, useState } from 'react'
 import { loadingAtom } from '../atoms/ui'
 import { useToast } from '../hooks/toast'
+import { useI18n } from '../hooks/useI18n'
 import DownloadDialog from './DownloadDialog'
 import HomeSpeedDial from './HomeSpeedDial'
 import TemplatesEditor from './TemplatesEditor'
@@ -13,6 +14,7 @@ const HomeActions: React.FC = () => {
   const [openEditor, setOpenEditor] = useState(false)
 
   const { pushMessage } = useToast()
+  const { i18n } = useI18n()
 
   return (
     <>
@@ -29,7 +31,7 @@ const HomeActions: React.FC = () => {
           }}
           // TODO: handle optimistic UI update
           onDownloadStart={(url) => {
-            pushMessage(`Requested ${url}`, 'info')
+            pushMessage(`${i18n.t('downloadRequested')} ${url}`, 'info')
             setOpenDownload(false)
             setIsLoading(true)
           }}

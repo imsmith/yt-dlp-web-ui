@@ -284,11 +284,11 @@ export default function Downloaded() {
         onClose={() => setOpenDialog(false)}
       >
         <DialogTitle>
-          Are you sure?
+          {i18n.t('confirmDeleteTitle')}
         </DialogTitle>
         <DialogContent>
           <DialogContentText id="alert-dialog-description">
-            You're deleting:
+            {i18n.t('confirmDeleteMessage')}
           </DialogContentText>
           <ul>
             {selected$.value.map((entry, idx) => (
@@ -298,7 +298,7 @@ export default function Downloaded() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenDialog(false)}>
-            Cancel
+            {i18n.t('cancelButton')}
           </Button>
           <Button
             onClick={() => {
@@ -307,7 +307,7 @@ export default function Downloaded() {
             }}
             autoFocus
           >
-            Ok
+            {i18n.t('okButton')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -322,6 +322,7 @@ const IconMenu: React.FC<{
   onDownload: () => void
   onDelete: () => void
 }> = ({ posX, posY, hide, onDelete, onDownload }) => {
+  const { i18n } = useI18n()
   return (
     <Paper sx={{
       width: 320,
@@ -338,7 +339,7 @@ const IconMenu: React.FC<{
             <DownloadIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText>
-            Download
+            {i18n.t('contextMenuDownload')}
           </ListItemText>
         </MenuItem>
         <MenuItem onClick={onDelete}>
@@ -346,7 +347,7 @@ const IconMenu: React.FC<{
             <DeleteForeverIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText>
-            Delete
+            {i18n.t('contextMenuDelete')}
           </ListItemText>
         </MenuItem>
       </MenuList>
