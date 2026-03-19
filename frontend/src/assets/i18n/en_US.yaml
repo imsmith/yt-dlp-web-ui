@@ -85,7 +85,7 @@ keys:
   clearCompletedButton: 'Clear completed'
   twitchIntegrationInfo: |
     To enable monitoring Twitch streams follow this wiki page.
-    https://github.com/marcopiovanello/yt-dlp-web-ui/wiki/Twitch-integration
+    https://github.com/imsmith/yt-dlp-web-ui/wiki/Twitch-integration
   reverseProxyHeader: 'Reverse Proxy'
   appearanceHeader: 'Appearance'
   cookiesHeader: 'Cookies'

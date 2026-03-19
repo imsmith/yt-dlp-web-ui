@@ -8,7 +8,7 @@
     "test": "vitest run"
   },
   "type": "module",
-  "author": "marcopiovanello",
+  "author": "imsmith",
   "license": "GPL-3.0-only",
   "private": true,
   "dependencies": {

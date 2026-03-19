@@ -23,7 +23,7 @@ A self-hosted web interface for [yt-dlp](https://github.com/yt-dlp/yt-dlp). Sing
 ```yaml
 services:
   yt-dlp-webui:
-    image: marcobaobao/yt-dlp-webui
+    image: ghcr.io/imsmith/yt-dlp-web-ui
     ports:
       - 3033:3033
     volumes:

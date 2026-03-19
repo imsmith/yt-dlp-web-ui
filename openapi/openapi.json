@@ -5,7 +5,7 @@
     "description": "REST API for yt-dlp Web UI. Provides endpoints for managing downloads, livestream recordings, cookies, templates, and system operations.",
     "contact": {
       "name": "yt-dlp Web UI",
-      "url": "https://github.com/marcopiovanello/yt-dlp-web-ui"
+      "url": "https://github.com/imsmith/yt-dlp-web-ui"
     },
     "license": {
       "name": "GPL-3.0",

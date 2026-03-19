@@ -3,7 +3,7 @@
 **Date:** 2026-03-17
 **Version:** 3.2.6 (per package.json / hardcoded RPC version)
 **Commit:** e0ebe9a (master)
-**Repository:** github.com/marcopiovanello/yt-dlp-web-ui/v3
+**Repository:** github.com/imsmith/yt-dlp-web-ui (forked from marcopiovanello)
 **Context:** Prior maintainer departed. No documentation exists. This analysis is derived entirely from reading the source code.
 
 ---
