@@ -10,7 +10,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"net/rpc"
 	"os"
 	"os/signal"
 	"strings"
@@ -30,7 +29,6 @@ import (
 	middlewares "github.com/marcopiovanello/yt-dlp-web-ui/v3/server/middleware"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/openid"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/rest"
-	ytdlpRPC "github.com/marcopiovanello/yt-dlp-web-ui/v3/server/rpc"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/status"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/subscription"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/subscription/task"
@@ -155,6 +153,14 @@ func RunBlocking(rc *RunConfig) {
 
 	go gracefulShutdown(srv, &scfg)
 	go autoPersist(time.Minute*5, mdb, lm, tm)
+	go func() {
+		// Periodic SSE broadcast: pushes current state to all SSE observers every second.
+		// This captures progress updates that don't trigger Set/Delete.
+		for {
+			time.Sleep(time.Second)
+			mdb.Notify()
+		}
+	}()
 
 	var (
 		network = "tcp"
@@ -189,9 +195,6 @@ func newServer(c serverConfig) *http.Server {
 
 	cronTaskRunner := task.NewCronTaskRunner(c.mq, c.mdb)
 	go cronTaskRunner.Spawner(context.TODO())
-
-	service := ytdlpRPC.Container(c.mdb, c.mq, c.lm)
-	rpc.Register(service)
 
 	r := chi.NewRouter()
 
@@ -256,14 +259,12 @@ func newServer(c serverConfig) *http.Server {
 		})
 	})
 
-	// RPC handlers
-	r.Route("/rpc", ytdlpRPC.ApplyRouter())
-
 	// REST API handlers
 	r.Route("/api/v1", rest.ApplyRouter(&rest.ContainerArgs{
 		DB:  c.db,
 		MDB: c.mdb,
 		MQ:  c.mq,
+		LM:  c.lm,
 	}))
 
 	// Logging

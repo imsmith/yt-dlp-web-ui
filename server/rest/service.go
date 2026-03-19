@@ -11,8 +11,11 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/config"
+	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/formats"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/internal"
 	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/internal/livestream"
+	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/sys"
+	"github.com/marcopiovanello/yt-dlp-web-ui/v3/server/updater"
 )
 
 type Service struct {
@@ -160,6 +163,113 @@ func (s *Service) DeleteTemplate(ctx context.Context, id string) error {
 	_, err = conn.ExecContext(ctx, "DELETE FROM templates WHERE id = ?", id)
 
 	return err
+}
+
+func (s *Service) Kill(id string) error {
+	proc, err := s.mdb.Get(id)
+	if err != nil {
+		return err
+	}
+	if proc == nil {
+		return errors.New("process not found")
+	}
+	if err := proc.Kill(); err != nil {
+		return err
+	}
+	s.mdb.Delete(proc.Id)
+	return nil
+}
+
+func (s *Service) KillAll() error {
+	keys := s.mdb.Keys()
+	for _, key := range *keys {
+		proc, err := s.mdb.Get(key)
+		if err != nil {
+			continue
+		}
+		if proc == nil {
+			s.mdb.Delete(key)
+			continue
+		}
+		proc.Kill()
+		s.mdb.Delete(proc.Id)
+	}
+	return nil
+}
+
+func (s *Service) Clear(id string) {
+	s.mdb.Delete(id)
+}
+
+func (s *Service) ClearCompleted() error {
+	keys := s.mdb.Keys()
+	for _, key := range *keys {
+		proc, err := s.mdb.Get(key)
+		if err != nil {
+			return err
+		}
+		if proc.Progress.Status == internal.StatusCompleted {
+			proc.Kill()
+			s.mdb.Delete(proc.Id)
+		}
+	}
+	return nil
+}
+
+func (s *Service) Pending() *[]string {
+	return s.mdb.Keys()
+}
+
+func (s *Service) Progress(id string) (*internal.DownloadProgress, error) {
+	proc, err := s.mdb.Get(id)
+	if err != nil {
+		return nil, err
+	}
+	return &proc.Progress, nil
+}
+
+func (s *Service) FreeSpace() (uint64, error) {
+	return sys.FreeSpace()
+}
+
+func (s *Service) DirectoryTree() (*[]string, error) {
+	return sys.DirectoryTree()
+}
+
+func (s *Service) Formats(url string) (*formats.Metadata, error) {
+	if url == "" {
+		return nil, errors.New("URL is required")
+	}
+	metadata, err := formats.ParseURL(url)
+	if err != nil && metadata == nil {
+		return nil, err
+	}
+	return metadata, nil
+}
+
+func (s *Service) ProgressLivestream() livestream.LiveStreamStatus {
+	if s.lm == nil {
+		return make(livestream.LiveStreamStatus)
+	}
+	return s.lm.Status()
+}
+
+func (s *Service) KillLivestream(url string) error {
+	if s.lm == nil {
+		return errors.New("livestream monitor not available")
+	}
+	return s.lm.Remove(url)
+}
+
+func (s *Service) KillAllLivestream() error {
+	if s.lm == nil {
+		return errors.New("livestream monitor not available")
+	}
+	return s.lm.RemoveAll()
+}
+
+func (s *Service) UpdateExecutable() error {
+	return updater.UpdateExecutable()
 }
 
 func (s *Service) GetVersion(ctx context.Context) (string, string, error) {

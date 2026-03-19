@@ -1,7 +1,4 @@
-import { Observable } from 'rxjs'
-import type { DLMetadata, LiveStreamProgress, RPCRequest, RPCResponse, RPCResult } from '../types'
-
-import { WebSocketSubject, webSocket } from 'rxjs/webSocket'
+import type { DLMetadata, LiveStreamProgress, RPCResult } from '../types'
 
 type DownloadRequestArgs = {
   url: string,
@@ -12,33 +9,12 @@ type DownloadRequestArgs = {
 }
 
 export class RPCClient {
-  private seq: number
-  private httpEndpoint: string
-  private readonly _socket$: WebSocketSubject<any>
+  private baseURL: string
   private readonly token?: string
 
-  constructor(httpEndpoint: string, webSocketEndpoint: string, token?: string) {
-    this.seq = 0
-    this.httpEndpoint = httpEndpoint
-    this._socket$ = webSocket<any>({
-      url: token ? `${webSocketEndpoint}?token=${token}` : webSocketEndpoint
-    })
+  constructor(baseURL: string, token?: string) {
+    this.baseURL = baseURL
     this.token = token
-  }
-
-  public get socket$(): Observable<RPCResponse<RPCResult[]>> {
-    return this._socket$
-  }
-
-  private incrementSeq() {
-    return String(this.seq++)
-  }
-
-  private send(req: RPCRequest) {
-    this._socket$.next({
-      ...req,
-      id: this.incrementSeq(),
-    })
   }
 
   private argsSanitizer(args: string): string[] {
@@ -50,20 +26,36 @@ export class RPCClient {
       .filter(Boolean) ?? []
   }
 
-  private async sendHTTP<T>(req: RPCRequest) {
-    const res = await fetch(this.httpEndpoint, {
-      method: 'POST',
-      headers: {
-        'X-Authentication': this.token ?? ''
-      },
-      body: JSON.stringify({
-        ...req,
-        id: this.incrementSeq(),
-      })
-    })
-    const data: RPCResponse<T> = await res.json()
+  private headers(): Record<string, string> {
+    return {
+      'Content-Type': 'application/json',
+      'X-Authentication': this.token ?? '',
+    }
+  }
 
-    return data
+  private async get<T>(path: string): Promise<T> {
+    const res = await fetch(`${this.baseURL}${path}`, {
+      method: 'GET',
+      headers: this.headers(),
+    })
+    return res.json()
+  }
+
+  private async post<T>(path: string, body?: unknown): Promise<T> {
+    const res = await fetch(`${this.baseURL}${path}`, {
+      method: 'POST',
+      headers: this.headers(),
+      body: body != null ? JSON.stringify(body) : undefined,
+    })
+    return res.json()
+  }
+
+  private async del<T>(path: string): Promise<T> {
+    const res = await fetch(`${this.baseURL}${path}`, {
+      method: 'DELETE',
+      headers: this.headers(),
+    })
+    return res.json()
   }
 
   public download(req: DownloadRequestArgs) {
@@ -89,122 +81,72 @@ export class RPCClient {
         .replace(rename, '')
     )
 
-    if (req.playlist) {
-      return this.sendHTTP({
-        method: 'Service.ExecPlaylist',
-        params: [{
-          URL: req.url,
-          Params: sanitizedArgs,
-          Path: req.pathOverride,
-          Rename: req.renameTo || rename,
-        }]
-      })
+    const payload = {
+      URL: req.playlist ? req.url : req.url.split('?list').at(0)!,
+      Params: sanitizedArgs,
+      Path: req.pathOverride,
+      Rename: req.renameTo || rename,
     }
-    this.sendHTTP({
-      method: 'Service.Exec',
-      params: [{
-        URL: req.url.split('?list').at(0)!,
-        Params: sanitizedArgs,
-        Path: req.pathOverride,
-        Rename: req.renameTo || rename,
-      }]
-    })
+
+    if (req.playlist) {
+      return this.post('/execPlaylist', payload)
+    }
+    return this.post('/exec', payload)
   }
 
   public formats(url: string) {
     if (url) {
-      return this.sendHTTP<DLMetadata>({
-        method: 'Service.Formats',
-        params: [{
-          URL: url.split('?list').at(0)!,
-        }]
+      return this.post<DLMetadata>('/formats', {
+        URL: url.split('?list').at(0)!,
       })
     }
   }
 
   public running() {
-    return this.sendHTTP<RPCResult[]>({
-      method: 'Service.Running',
-      params: [],
-    })
+    return this.get<RPCResult[]>('/running')
   }
 
   public kill(id: string) {
-    return this.sendHTTP({
-      method: 'Service.Kill',
-      params: [id],
-    })
+    return this.post(`/kill/${id}`)
   }
 
   public clear(id: string) {
-    return this.sendHTTP({
-      method: 'Service.Clear',
-      params: [id],
-    })
+    return this.post(`/clear/${id}`)
   }
 
   public killAll() {
-    return this.sendHTTP({
-      method: 'Service.KillAll',
-      params: [],
-    })
+    return this.post('/killAll')
   }
 
   public freeSpace() {
-    return this.sendHTTP<number>({
-      method: 'Service.FreeSpace',
-      params: [],
-    })
+    return this.get<number>('/freeSpace')
   }
 
   public directoryTree() {
-    return this.sendHTTP<string[]>({
-      method: 'Service.DirectoryTree',
-      params: [],
-    })
+    return this.get<string[]>('/directoryTree')
   }
 
   public execLivestream(url: string) {
-    return this.sendHTTP({
-      method: 'Service.ExecLivestream',
-      params: [{
-        URL: url
-      }]
-    })
+    return this.post('/execLivestream', { URL: url })
   }
 
   public progressLivestream() {
-    return this.sendHTTP<LiveStreamProgress>({
-      method: 'Service.ProgressLivestream',
-      params: []
-    })
+    return this.get<LiveStreamProgress>('/livestream/progress')
   }
 
   public killLivestream(url: string) {
-    return this.sendHTTP({
-      method: 'Service.KillLivestream',
-      params: [url]
-    })
+    return this.post('/livestream/kill', { url })
   }
 
   public killAllLivestream() {
-    return this.sendHTTP({
-      method: 'Service.KillAllLivestream',
-      params: []
-    })
+    return this.post('/livestream/killAll')
   }
 
   public updateExecutable() {
-    return this.sendHTTP({
-      method: 'Service.UpdateExecutable',
-      params: []
-    })
+    return this.post('/updateBinary')
   }
 
   public clearCompleted() {
-    return this.sendHTTP({
-      method: 'Service.ClearCompleted',
-      params: []
-    })
+    return this.post('/clearCompleted')
   }
 }

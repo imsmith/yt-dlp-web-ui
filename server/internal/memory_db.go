@@ -16,13 +16,16 @@ var memDbEvents = make(chan *Process)
 
 // In-Memory Thread-Safe Key-Value Storage with optional persistence
 type MemoryDB struct {
-	table map[string]*Process
-	mu    sync.RWMutex
+	table     map[string]*Process
+	mu        sync.RWMutex
+	observers map[chan []ProcessResponse]struct{}
+	obsMu     sync.Mutex
 }
 
 func NewMemoryDB() *MemoryDB {
 	return &MemoryDB{
-		table: make(map[string]*Process),
+		table:     make(map[string]*Process),
+		observers: make(map[chan []ProcessResponse]struct{}),
 	}
 }
 
@@ -48,6 +51,7 @@ func (m *MemoryDB) Set(process *Process) string {
 	m.table[id] = process
 	m.mu.Unlock()
 
+	m.Notify()
 	return id
 }
 
@@ -56,6 +60,8 @@ func (m *MemoryDB) Delete(id string) {
 	m.mu.Lock()
 	delete(m.table, id)
 	m.mu.Unlock()
+
+	m.Notify()
 }
 
 func (m *MemoryDB) Keys() *[]string {
@@ -144,6 +150,38 @@ func (m *MemoryDB) Restore(mq *MessageQueue) {
 
 		if restored.Progress.Status != StatusCompleted {
 			mq.Publish(restored)
+		}
+	}
+}
+
+// Observe returns a channel that receives the full process list on every state change.
+// Call Unobserve to clean up when done.
+func (m *MemoryDB) Observe() chan []ProcessResponse {
+	ch := make(chan []ProcessResponse, 8)
+	m.obsMu.Lock()
+	m.observers[ch] = struct{}{}
+	m.obsMu.Unlock()
+	return ch
+}
+
+// Unobserve removes and closes an observer channel.
+func (m *MemoryDB) Unobserve(ch chan []ProcessResponse) {
+	m.obsMu.Lock()
+	delete(m.observers, ch)
+	m.obsMu.Unlock()
+	close(ch)
+}
+
+// Notify sends the current state to all observers. Non-blocking: drops if observer is full.
+func (m *MemoryDB) Notify() {
+	all := m.All()
+	m.obsMu.Lock()
+	defer m.obsMu.Unlock()
+	for ch := range m.observers {
+		select {
+		case ch <- *all:
+		default:
+			// observer is slow, drop this update
 		}
 	}
 }

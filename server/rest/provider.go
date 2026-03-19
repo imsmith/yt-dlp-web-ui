@@ -18,6 +18,7 @@ func ProvideService(args *ContainerArgs) *Service {
 			mdb: args.MDB,
 			db:  args.DB,
 			mq:  args.MQ,
+			lm:  args.LM,
 		}
 	})
 	return service

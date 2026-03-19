@@ -31,7 +31,7 @@ const LiveStreamMonitorView: React.FC = () => {
   useSubscription(interval(rpcPollingRate), () => {
     client
       .progressLivestream()
-      .then(r => setProgress(r.result))
+      .then(r => setProgress(r))
   })
 
   const formatMicro = (microseconds: number) => {

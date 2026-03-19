@@ -1,7 +1,6 @@
 import { blue, red } from '@mui/material/colors'
 import { pipe } from 'fp-ts/lib/function'
 import { Accent, ThemeNarrowed } from './atoms/settings'
-import type { RPCResponse } from "./types"
 import { ProcessStatus } from './types'
 
 export function validateIP(ipAddr: string): boolean {
@@ -51,10 +50,6 @@ export const formatSpeedMiB = (val: number) =>
 
 export const datetimeCompareFunc = (a: string, b: string) =>
   new Date(a).getTime() - new Date(b).getTime()
-
-export function isRPCResponse(object: any): object is RPCResponse<any> {
-  return 'result' in object && 'id' in object
-}
 
 export function mapProcessStatus(status: ProcessStatus) {
   switch (status) {

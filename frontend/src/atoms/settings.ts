@@ -139,18 +139,11 @@ export const serverURL = atom((get) =>
   `${window.location.protocol}//${get(serverAddressAndPortState)}`
 )
 
-export const rpcWebSocketEndpoint = atom((get) => {
-  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-  const sap = get(serverAddressAndPortState)
-
-  return `${proto}//${sap.endsWith('/') ? sap.slice(0, -1) : sap}/rpc/ws`
-})
-
-export const rpcHTTPEndpoint = atom((get) => {
+export const apiEndpoint = atom((get) => {
   const proto = window.location.protocol
   const sap = get(serverAddressAndPortState)
 
-  return `${proto}//${sap.endsWith('/') ? sap.slice(0, -1) : sap}/rpc/http`
+  return `${proto}//${sap.endsWith('/') ? sap.slice(0, -1) : sap}/api/v1`
 })
 
 export const serverSideCookiesState = atom<Promise<string>>(async (get) => await pipe(

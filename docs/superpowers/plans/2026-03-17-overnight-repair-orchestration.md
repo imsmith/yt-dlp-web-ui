@@ -283,9 +283,20 @@ File: `run-report.md`
 
 ## Startup Sequence
 
-1. Ensure distrobox `yt-dlp-build` is running (for build/lint gates)
-2. Create `integration` branch from `e0ebe9a`
+1. Ensure build toolchain is available (distrobox, container, or local Go/Node/pnpm)
+2. Create `integration` branch from the base commit
 3. Verify `arch/docs/` exists (create with forensic analysis docs if needed)
 4. Create or validate `task-registry.md`
 5. Create empty `run-report.md`
 6. Enter main loop
+
+## Launching the Coordinator
+
+For unattended overnight runs, the coordinator MUST be launched with permissions bypassed:
+
+```bash
+claude --dangerously-skip-permissions --print-cost \
+  'You are the coordinator agent. Read docs/superpowers/plans/2026-03-17-overnight-repair-orchestration.md for your instructions. Read task-registry.md for your task list. Begin the main loop.'
+```
+
+Without `--dangerously-skip-permissions`, every tool call from every worker agent will prompt for approval, defeating the purpose of an unattended run.

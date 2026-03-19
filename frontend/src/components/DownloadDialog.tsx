@@ -153,13 +153,13 @@ const DownloadDialog: FC<Props> = ({ open, onClose, onDownloadStart }) => {
 
     client.formats(url)
       ?.then(formats => {
-        if (formats.result._type === 'playlist') {
+        if (formats._type === 'playlist') {
           pushMessage('Format selection on playlist is not supported. Downloading as playlist.', 'info')
           resetInput()
           onClose()
           return
         }
-        setDownloadFormats(formats.result)
+        setDownloadFormats(formats)
         resetInput()
       })
       .then(() => setIsFormatsLoading(false))

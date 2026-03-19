@@ -62,6 +62,10 @@ write_files:
       echo "=== Installing Claude Code ==="
       npm install -g @anthropic-ai/claude-code
 
+      echo "=== Installing Deno (yt-dlp JS runtime) ==="
+      curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh
+      ln -sf /usr/local/bin/deno /usr/bin/deno
+
       echo "=== Installing yt-dlp ==="
       pip3 install --break-system-packages yt-dlp
 

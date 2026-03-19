@@ -10,16 +10,14 @@ import { atom } from 'jotai'
 export const connectedState = atom(false)
 
 export const freeSpaceBytesState = atom(async (get) => {
-  const res = await get(rpcClientState)
+  return get(rpcClientState)
     .freeSpace()
-    .catch(() => ({ result: 0 }))
-  return res.result
+    .catch(() => 0)
 })
 
 export const availableDownloadPathsState = atom(async (get) => {
-  const res = await get(rpcClientState).directoryTree()
-    .catch(() => ({ result: [] }))
-  return res.result
+  return get(rpcClientState).directoryTree()
+    .catch(() => [] as string[])
 })
 
 export const ytdlpRpcVersionState = atom<Promise<RPCVersion>>(async (get) => await pipe(

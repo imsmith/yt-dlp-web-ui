@@ -1,32 +1,3 @@
-export type RPCMethods =
-  | "Service.Exec"
-  | "Service.Kill"
-  | "Service.Clear"
-  | "Service.Running"
-  | "Service.KillAll"
-  | "Service.FreeSpace"
-  | "Service.Formats"
-  | "Service.ExecPlaylist"
-  | "Service.DirectoryTree"
-  | "Service.UpdateExecutable"
-  | "Service.ExecLivestream"
-  | "Service.ProgressLivestream"
-  | "Service.KillLivestream"
-  | "Service.KillAllLivestream"
-  | "Service.ClearCompleted"
-
-export type RPCRequest = {
-  method: RPCMethods
-  params?: any[]
-  id?: string
-}
-
-export type RPCResponse<T> = Readonly<{
-  result: T
-  error: number | null
-  id?: string
-}>
-
 type DownloadInfo = {
   url: string
   filesize_approx?: number
